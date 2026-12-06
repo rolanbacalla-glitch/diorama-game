@@ -1,0 +1,295 @@
+@import "tailwindcss";
+
+:root {
+  --ink-walnut: #2B1D14;
+  --parchment-cream: #FDF6EC;
+  --linen-tile: #FFFBF5;
+  --linen-collected: #EFE5D6;
+  --burnt-amber: #D96B27;
+  --ochre-gold: #E8A838;
+  --terracotta-rust: #B84A27;
+  --lakeside-slate: #3E7B8C;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--parchment-cream);
+  color: var(--ink-walnut);
+  font-family: 'Quicksand', 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.font-storybook {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars while keeping smooth touch scrolling in checklist tray */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Linen weave texture for stitched tiles */
+.linen-patch {
+  background-color: #FFFBF5;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(184, 74, 39, 0.045) 0px, rgba(184, 74, 39, 0.045) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(43, 29, 20, 0.035) 0px, rgba(43, 29, 20, 0.035) 1px, transparent 1px, transparent 4px);
+}
+
+.linen-patch-collected {
+  background-color: #EFE5D6;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(43, 29, 20, 0.03) 0px, rgba(43, 29, 20, 0.03) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(43, 29, 20, 0.03) 0px, rgba(43, 29, 20, 0.03) 1px, transparent 1px, transparent 4px);
+}
+
+/* Storybook SVG ambient animations */
+@keyframes rippleDrift {
+  0%, 100% {
+    transform: translateX(0px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(10px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    transform: translate(0px, 0px) scale(0.85);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(8px, -18px) scale(1.08);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(16px, -36px) scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes gentleSway {
+  0%, 100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes waterBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.1deg);
+  }
+}
+
+@keyframes leafFloat {
+  0% {
+    transform: translate(0px, -20px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(85px, 140px) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scale(1, 1);
+    opacity: 0.95;
+  }
+  33% {
+    transform: scale(0.92, 1.08);
+    opacity: 1;
+  }
+  66% {
+    transform: scale(1.06, 0.95);
+    opacity: 0.88;
+  }
+}
+
+@keyframes coverWiggle {
+  0%, 72%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  78% {
+    transform: rotate(-2.5deg) scale(1.02);
+  }
+  84% {
+    transform: rotate(2.4deg) scale(1.02);
+  }
+  90% {
+    transform: rotate(-1.4deg) scale(1.01);
+  }
+  95% {
+    transform: rotate(1deg) scale(1);
+  }
+}
+
+@keyframes hintRipple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+@keyframes assistPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes celebrateLeafFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(60px, 108vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    transform: translate(0, 0) scale(0.3) rotate(0deg);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(135deg);
+    opacity: 0;
+  }
+}
+
+.anim-ripple {
+  animation: rippleDrift 4.8s ease-in-out infinite;
+}
+
+.anim-smoke {
+  animation: smokeRise 5.5s ease-out infinite;
+}
+
+.anim-sway {
+  animation: gentleSway 6.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.anim-bob {
+  animation: waterBob 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anim-leaf {
+  animation: leafFloat 11s ease-in-out infinite;
+}
+
+.anim-flicker {
+  animation: candleFlicker 2.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.anim-cover-wiggle {
+  animation: coverWiggle 4.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.anim-hint-ripple {
+  animation: hintRipple 1.65s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anim-assist-halo {
+  animation: assistPulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anim-celebrate-leaf {
+  animation: celebrateLeafFall var(--dur, 7s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.anim-sparkle {
+  animation: sparkleBurst 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced Motion mode (both OS preference and in-app accessibility toggle) */
+.reduced-motion .anim-ripple,
+.reduced-motion .anim-smoke,
+.reduced-motion .anim-sway,
+.reduced-motion .anim-bob,
+.reduced-motion .anim-leaf,
+.reduced-motion .anim-flicker,
+.reduced-motion .anim-cover-wiggle,
+.reduced-motion .anim-celebrate-leaf {
+  animation: none !important;
+}
+
+.reduced-motion .anim-hint-ripple {
+  animation: none !important;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-ripple,
+  .anim-smoke,
+  .anim-sway,
+  .anim-bob,
+  .anim-leaf,
+  .anim-flicker,
+  .anim-cover-wiggle {
+    animation: none !important;
+  }
+}
