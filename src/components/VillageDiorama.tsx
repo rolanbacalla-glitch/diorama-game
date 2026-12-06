@@ -4,7 +4,7 @@ import {
   GameMode,
   HiddenItemDef,
   ItemId,
-  SCENE_MANIFEST,
+  SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
 
@@ -175,10 +175,11 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
   hintTarget,
   isCompleted,
 }) => {
+  const scene = SCENES_MANIFEST.riverside;
   const activeItems =
     mode === 'phase2'
-      ? SCENE_MANIFEST.items
-      : SCENE_MANIFEST.items.filter((it) => it.phase === 1);
+      ? scene.items
+      : scene.items.filter((it) => it.phase === 1);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     if (collectedIds.has(item.id)) return null;
@@ -841,9 +842,9 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
       {/* Phase 2 Interactive Living Diorama Cover Props + Revealed Items */}
       {mode === 'phase2' && (
         <g id="phase2-cover-props-layer">
-          {SCENE_MANIFEST.coverProps.map((cover) => {
+          {scene.coverProps.map((cover) => {
             const isOpened = openedCovers.has(cover.id);
-            const revealedItem = SCENE_MANIFEST.items.find((it) => it.id === cover.revealsItemId);
+            const revealedItem = scene.items.find((it) => it.id === cover.revealsItemId);
             const isItemCollected = collectedIds.has(cover.revealsItemId);
 
             return (

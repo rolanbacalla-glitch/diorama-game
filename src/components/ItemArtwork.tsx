@@ -395,8 +395,9 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
         </g>
       );
 
-    /* 14. Phase 2 Secret: Brass Pocket Compass */
+    /* 14. Brass Pocket Compass (used in Riverside Phase 2 and Wizarding Room Phase 1) */
     case 'pocket-compass':
+    case 'wiz-compass':
       return (
         <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           {!inTray && <ellipse cx="0" cy="18" rx="16" ry="4" fill="rgba(43,29,20,0.22)" stroke="none" />}
@@ -437,6 +438,378 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
           <circle cx="4.5" cy="-10" r="1.8" fill={INK} stroke="none" />
           <circle cx="5.1" cy="-10.6" r="0.6" fill="#FFFFFF" stroke="none" />
           <ellipse cx="1.5" cy="-6.8" rx="2.2" ry="1.2" fill="#E38B6D" stroke="none" opacity="0.55" />
+        </g>
+      );
+
+    /* ==================== WIZARDING COMMON ROOM & APOTHECARY ITEMS ==================== */
+
+    /* W2. Teal Potion Vial (#3E7B8C faceted flask with cork & shimmering bubbles) */
+    case 'teal-potion-vial':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="21" rx="15" ry="4" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          {/* Cork stopper */}
+          <path d="M-5,-22 L5,-22 L4,-14 L-4,-14 Z" fill="#C48B50" />
+          {/* Glass neck & collar */}
+          <rect x="-6.5" y="-14" width="13" height="3.5" rx="1.5" fill="#E8F1F3" />
+          <path
+            d="M-4.5,-10.5 L-4.5,-4 C-14,0 -17,9 -14,16 C-11,20 11,20 14,16 C17,9 14,0 4.5,-4 L4.5,-10.5 Z"
+            fill="#E7F2F5"
+            fillOpacity="0.88"
+          />
+          {/* Teal Lakeside-Slate liquid */}
+          <path
+            d="M-13.5,4 C-15,10 -12,18 0,18.5 C12,18 15,10 13.5,4 C6,7 -6,1 -13.5,4 Z"
+            fill={SLATE}
+            stroke="none"
+          />
+          {/* Sparkling bubbles & specular glass glint */}
+          <circle cx="-4" cy="11" r="2.2" fill="#9BD0DD" stroke="none" />
+          <circle cx="4" cy="13.5" r="1.5" fill="#9BD0DD" stroke="none" />
+          <circle cx="1" cy="7.5" r="1.3" fill="#FFFDF8" stroke="none" />
+          <path d="M-9,1 C-11,5 -11,10 -8,14" fill="none" stroke="#FFFFFF" strokeWidth="2.2" opacity="0.72" />
+          {/* Parchment tag tied around neck */}
+          <path d="M-5,-8 L5,-8" stroke={RUST} strokeWidth="1.6" />
+          <rect x="4" y="-5" width="7" height="9" rx="1.5" transform="rotate(14 7 -1)" fill={CREAM} strokeWidth="1.3" />
+          {/* Crisp glass outline */}
+          <path
+            d="M-4.5,-10.5 L-4.5,-4 C-14,0 -17,9 -14,16 C-11,20 11,20 14,16 C17,9 14,0 4.5,-4 L4.5,-10.5"
+            fill="none"
+          />
+        </g>
+      );
+
+    /* W3. Feather Quill & Inkwell */
+    case 'feather-quill':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="-4" cy="20" rx="14" ry="4" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          {/* Feather plume arcing up-right */}
+          <path
+            d="M-4,4 C-2,-8 6,-19 21,-23 C20,-10 12,1 0,6 Z"
+            fill={CREAM}
+          />
+          <path
+            d="M4,-10 C10,-16 15,-20 21,-23 C19,-15 14,-8 7,-4 Z"
+            fill={OCHRE}
+            stroke="none"
+          />
+          <path
+            d="M-4,4 C-2,-8 6,-19 21,-23 C20,-10 12,1 0,6 Z"
+            fill="none"
+          />
+          {/* Feather notches & central shaft */}
+          <path d="M-6,10 C-1,-3 8,-14 19,-21" fill="none" strokeWidth="1.5" />
+          {/* Faceted glass inkwell */}
+          <path d="M-15,5 L-13,18 C-9,20 -1,20 3,18 L5,5 Z" fill="#463329" />
+          <path d="M-13,8 L3,8 L2,17 C-2,18.5 -8,18.5 -12,17 Z" fill={SLATE} stroke="none" opacity="0.85" />
+          <path d="M-15,5 L-13,18 C-9,20 -1,20 3,18 L5,5 Z" fill="none" />
+          <rect x="-11" y="1" width="12" height="4.5" rx="1.5" fill={OCHRE} />
+          <line x1="-11" y1="9" x2="-10" y2="15" stroke="#FFFFFF" strokeWidth="1.8" opacity="0.55" />
+        </g>
+      );
+
+    /* W4. Golden Hourglass */
+    case 'golden-hourglass':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="22" rx="15" ry="3.8" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Brass side pillars */}
+          <line x1="-11" y1="-17" x2="-11" y2="17" stroke={OCHRE} strokeWidth="3.4" />
+          <line x1="-11" y1="-17" x2="-11" y2="17" stroke={INK} strokeWidth="1.2" />
+          <line x1="11" y1="-17" x2="11" y2="17" stroke={OCHRE} strokeWidth="3.4" />
+          <line x1="11" y1="-17" x2="11" y2="17" stroke={INK} strokeWidth="1.2" />
+          {/* Glass twin bulbs */}
+          <path
+            d="M-9,-16 C-9,-5 -2,-2 -1.5,0 C-2,2 -9,5 -9,16 L9,16 C9,5 2,2 1.5,0 C2,-2 9,-5 9,-16 Z"
+            fill="#F4F7F8"
+            fillOpacity="0.9"
+          />
+          {/* Ochre golden sand upper & lower mounds */}
+          <path d="M-6.5,-9 C-4,-4 -1,-2 0,-1 C1,-2 4,-4 6.5,-9 Z" fill={OCHRE} stroke="none" />
+          <line x1="0" y1="-1" x2="0" y2="12" stroke={OCHRE} strokeWidth="1.6" />
+          <path d="M-8,15.5 C-5,8 5,8 8,15.5 Z" fill={AMBER} stroke="none" />
+          {/* Glass outline */}
+          <path
+            d="M-9,-16 C-9,-5 -2,-2 -1.5,0 C-2,2 -9,5 -9,16 L9,16 C9,5 2,2 1.5,0 C2,-2 9,-5 9,-16 Z"
+            fill="none"
+          />
+          {/* Top & bottom brass caps */}
+          <rect x="-14" y="-20" width="28" height="4.5" rx="2" fill={OCHRE} />
+          <rect x="-14" y="15.5" width="28" height="4.5" rx="2" fill={OCHRE} />
+        </g>
+      );
+
+    /* W5. Pointed Knit Beanie */
+    case 'pointed-beanie':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="18" rx="19" ry="4.5" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Drooping pointed wizard knit crown */}
+          <path
+            d="M-16,10 C-16,-4 -8,-16 4,-19 C11,-21 18,-17 20,-12 C12,-12 9,-8 14,10 Z"
+            fill={RUST}
+          />
+          {/* Cozy ochre & slate horizontal knit stripes */}
+          <path d="M-13,1 Q-1,-2 12,1" fill="none" stroke={OCHRE} strokeWidth="3.6" />
+          <path d="M-9,-7 Q0,-9 9,-7" fill="none" stroke={SLATE} strokeWidth="3.2" />
+          <path
+            d="M-16,10 C-16,-4 -8,-16 4,-19 C11,-21 18,-17 20,-12 C12,-12 9,-8 14,10 Z"
+            fill="none"
+          />
+          {/* Cream ribbed cuff */}
+          <rect x="-18" y="8" width="34" height="9" rx="4.5" fill={CREAM} />
+          <line x1="-10" y1="8.5" x2="-10" y2="16.5" strokeWidth="1.3" />
+          <line x1="-2" y1="8.5" x2="-2" y2="16.5" strokeWidth="1.3" />
+          <line x1="6" y1="8.5" x2="6" y2="16.5" strokeWidth="1.3" />
+          {/* Fluffy pom-pom on tip */}
+          <circle cx="21" cy="-12" r="4.8" fill={CREAM} />
+        </g>
+      );
+
+    /* W6. Brass Key */
+    case 'brass-key':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="14" rx="22" ry="4" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Key shaft */}
+          <rect x="-6" y="-2.5" width="27" height="5" rx="2" fill={OCHRE} />
+          {/* Ornate key teeth */}
+          <path d="M10,2.5 L10,10 L14,10 L14,6 L17,6 L17,10 L21,10 L21,2.5 Z" fill={OCHRE} />
+          {/* Ornate trefoil bow handle */}
+          <circle cx="-13" cy="0" r="10.5" fill={OCHRE} />
+          <circle cx="-13" cy="0" r="5" fill={inTray ? '#FFFBF5' : '#A6683C'} />
+          {/* Collar ring & highlight */}
+          <rect x="-4" y="-5" width="3.5" height="10" rx="1.5" fill={AMBER} />
+          <line x1="2" y1="-0.5" x2="18" y2="-0.5" stroke="#FFF8DC" strokeWidth="1.4" />
+        </g>
+      );
+
+    /* W7. Crescent Moon Charm */
+    case 'crescent-charm':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="2" r="20" fill={OCHRE} opacity={inTray ? '0.18' : '0.28'} stroke="none" />
+          {/* Hanging bail ring */}
+          <circle cx="0" cy="-19" r="3.6" fill="none" stroke={OCHRE} strokeWidth="2.4" />
+          <circle cx="0" cy="-19" r="3.6" fill="none" stroke={INK} strokeWidth="1.1" />
+          {/* Sculpted golden crescent */}
+          <path
+            d="M8,-15 C-7,-15 -17,-3 -14,10 C-11,20 3,23 14,15 C3,16 -4,9 -4,-1 C-4,-8 1,-13 8,-15 Z"
+            fill={OCHRE}
+          />
+          {/* Dangling tiny charm star inside crescent curve */}
+          <line x1="5" y1="-6" x2="5" y2="1" stroke={INK} strokeWidth="1.2" />
+          <path
+            d="M5,-1 L6.6,2.8 L10.5,3.2 L7.4,5.6 L8.4,9.5 L5,7.3 L1.6,9.5 L2.6,5.6 L-0.5,3.2 L3.4,2.8 Z"
+            fill="#FFF8DC"
+            strokeWidth="1.3"
+          />
+        </g>
+      );
+
+    /* W8. Herb Mortar & Pestle */
+    case 'mortar-pestle':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="19" rx="19" ry="4.5" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          {/* Diagonal pestle sticking out of bowl */}
+          <path
+            d="M2,0 L16,-19 C19,-22 23,-19 20,-15 L8,3 Z"
+            fill="#C79258"
+          />
+          {/* Fresh sage/slate herb leaves poking out */}
+          <path d="M-12,-4 Q-16,-14 -6,-12 Q-4,-4 -12,-4 Z" fill="#5A7A58" />
+          <path d="M-4,-5 Q-2,-16 6,-11 Q2,-3 -4,-5 Z" fill={SLATE} />
+          {/* Heavy stoneware mortar bowl */}
+          <path
+            d="M-19,-4 C-19,10 -12,17 -9,18 L9,18 C12,17 19,10 19,-4 Z"
+            fill="#E3D3BE"
+          />
+          <path d="M-16,4 C-6,8 6,8 16,4" fill="none" stroke={RUST} strokeWidth="2.2" opacity="0.7" />
+          {/* Rim & foot */}
+          <ellipse cx="0" cy="-4" rx="19" ry="4.5" fill="#EFE4D2" />
+          <ellipse cx="0" cy="-4" rx="14" ry="2.6" fill="#6F5744" stroke="none" />
+          <rect x="-11" y="16" width="22" height="4" rx="2" fill="#C9B49B" />
+        </g>
+      );
+
+    /* W9. Folded Star Scroll */
+    case 'star-scroll':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="16" rx="21" ry="4.5" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Rolled parchment cylinder */}
+          <path
+            d="M-21,-7 L15,-13 C20,-13 22,-4 21,4 L-15,10 C-20,10 -23,1 -21,-7 Z"
+            fill={CREAM}
+          />
+          {/* Spiral rolled end */}
+          <ellipse cx="-18" cy="1.5" rx="4.5" ry="8.5" fill="#EBD8BA" />
+          <path d="M-18,1.5 m-1,0 a2,3.5 0 1,0 2.5,0" fill="none" strokeWidth="1.3" />
+          {/* Terracotta ribbon band & tails */}
+          <path d="M-4,-10 L2,7" stroke={RUST} strokeWidth="5.2" />
+          <path d="M-4,-10 L2,7" stroke={INK} strokeWidth="1.1" />
+          <path d="M0,7 L-5,17 L1,14 M2,7 L8,16 L4,12" fill="none" stroke={RUST} strokeWidth="2.4" />
+          {/* Golden wax star seal */}
+          <circle cx="0" cy="-1" r="6.2" fill={OCHRE} />
+          <path
+            d="M0,-5 L1.3,-1.5 L4.8,-1.2 L2,1 L2.9,4.3 L0,2.4 L-2.9,4.3 L-2,1 L-4.8,-1.2 L-1.3,-1.5 Z"
+            fill="#FFFBF5"
+            strokeWidth="1"
+          />
+        </g>
+      );
+
+    /* W10. Mini Lantern */
+    case 'mini-lantern':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="3" r="21" fill={OCHRE} opacity={inTray ? '0.18' : '0.34'} stroke="none" />
+          {/* Top hanging ring */}
+          <circle cx="0" cy="-21" r="3.5" fill="none" strokeWidth="2" />
+          {/* Cap hood */}
+          <path d="M-12,-11 C-9,-18 9,-18 12,-11 Z" fill="#4A3528" />
+          {/* Glass lantern chamber */}
+          <rect x="-11" y="-11" width="22" height="26" rx="2" fill="#FFF3CE" />
+          {/* Warm candle & flame inside */}
+          <rect x="-3.5" y="4" width="7" height="10" rx="1" fill={CREAM} strokeWidth="1.3" />
+          <g className="anim-flicker">
+            <path d="M0,-6 C3.6,-1.5 3.6,3 0,4.5 C-3.6,3 -3.6,-1.5 0,-6 Z" fill={AMBER} stroke="none" />
+            <path d="M0,-3.5 C1.8,-0.5 1.8,2.5 0,3.5 C-1.8,2.5 -1.8,-0.5 0,-3.5 Z" fill="#FFF8DC" stroke="none" />
+          </g>
+          {/* Lantern cage struts & base */}
+          <rect x="-11" y="-11" width="22" height="26" rx="2" fill="none" />
+          <line x1="-4" y1="-11" x2="-4" y2="15" strokeWidth="1.4" />
+          <line x1="4" y1="-11" x2="4" y2="15" strokeWidth="1.4" />
+          <rect x="-14" y="15" width="28" height="4.5" rx="2" fill="#4A3528" />
+        </g>
+      );
+
+    /* W11. Monocle / Eyeglass */
+    case 'monocle-eyeglass':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {/* Delicate draped brass chain */}
+          <path
+            d="M12,4 C20,10 18,22 6,21 C-2,20 -4,14 0,11"
+            fill="none"
+            stroke={OCHRE}
+            strokeWidth="2.4"
+            strokeDasharray="3 2.5"
+          />
+          <path
+            d="M12,4 C20,10 18,22 6,21 C-2,20 -4,14 0,11"
+            fill="none"
+            stroke={INK}
+            strokeWidth="0.9"
+            strokeDasharray="3 2.5"
+          />
+          {/* Brass rim & tinted glass lens */}
+          <circle cx="-3" cy="-2" r="14.5" fill={OCHRE} />
+          <circle cx="-3" cy="-2" r="11" fill="#D5EAEE" fillOpacity="0.88" />
+          {/* Specular lens glint */}
+          <path d="M-9,-7 L-2,-11 M-10,-2 L1,-9" stroke="#FFFFFF" strokeWidth="2.2" opacity="0.85" />
+          {/* Side chain clasp */}
+          <circle cx="12" cy="1" r="2.6" fill={OCHRE} />
+        </g>
+      );
+
+    /* W12. Sleeping Cat Figurine */
+    case 'cat-figurine':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="15" rx="21" ry="4.5" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          {/* Curled glazed ceramic body */}
+          <path
+            d="M-19,12 C-21,0 -13,-10 0,-10 C12,-10 20,-1 19,10 C18,16 10,17 0,17 C-12,17 -18,16 -19,12 Z"
+            fill={CREAM}
+          />
+          {/* Warm amber tabby patches */}
+          <path d="M-14,0 C-9,-7 0,-9 6,-6 C3,0 -4,4 -14,0 Z" fill={AMBER} stroke="none" />
+          <path d="M7,4 C14,2 18,6 16,12 C11,14 6,11 7,4 Z" fill={OCHRE} stroke="none" />
+          <path
+            d="M-19,12 C-21,0 -13,-10 0,-10 C12,-10 20,-1 19,10 C18,16 10,17 0,17 C-12,17 -18,16 -19,12 Z"
+            fill="none"
+          />
+          {/* Cat head tucked on paws */}
+          <circle cx="-8" cy="4" r="9" fill={CREAM} />
+          {/* Pointed ears */}
+          <polygon points="-15,-2 -13,-11 -7,-4" fill={AMBER} />
+          <polygon points="-4,-4 1,-11 2,-1" fill={CREAM} />
+          {/* Peaceful closed sleeping eyes */}
+          <path d="M-13,4 Q-11,6 -9,4 M-6,4 Q-4,6 -2,4" fill="none" strokeWidth="1.5" />
+          <circle cx="-7.5" cy="7" r="1" fill={RUST} stroke="none" />
+          {/* Curled tail wrapping front */}
+          <path d="M16,12 C12,17 2,17 -4,14" fill="none" stroke={AMBER} strokeWidth="4.2" />
+          <path d="M16,12 C12,17 2,17 -4,14" fill="none" stroke={INK} strokeWidth="1.5" />
+        </g>
+      );
+
+    /* W13. Phase 2 Secret: Starlight Crystal */
+    case 'starlight-crystal':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="0" r="22" fill={OCHRE} opacity={inTray ? '0.2' : '0.38'} stroke="none" />
+          {/* Left side crystal shard */}
+          <polygon points="-16,16 -19,-2 -10,-12 -4,16" fill={SLATE} />
+          {/* Right side crystal shard */}
+          <polygon points="4,16 11,-10 19,-1 15,16" fill="#5A9CAE" />
+          {/* Tall center starlight prism */}
+          <polygon points="-8,18 -9,-8 0,-22 9,-8 8,18" fill="#8CC5D4" />
+          <polygon points="0,-22 9,-8 8,18 0,18" fill={SLATE} opacity="0.55" stroke="none" />
+          <polygon points="-8,18 -9,-8 0,-22 9,-8 8,18" fill="none" />
+          {/* Golden inner starlight glint */}
+          <path
+            d="M0,-12 L2,-4 L9,-2 L2,0 L0,8 L-2,0 L-9,-2 L-2,-4 Z"
+            fill="#FFF8DC"
+            stroke={OCHRE}
+            strokeWidth="1.1"
+          />
+        </g>
+      );
+
+    /* W14. Phase 2 Secret: Tiny Brass Bell */
+    case 'tiny-brass-bell':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Terracotta ribbon bow on top */}
+          <path d="M0,-12 C-9,-18 -13,-10 -5,-7 Z" fill={RUST} />
+          <path d="M0,-12 C9,-18 13,-10 5,-7 Z" fill={RUST} />
+          <circle cx="0" cy="-12" r="2.6" fill={AMBER} />
+          {/* Ornate miniature brass bell */}
+          <path
+            d="M-9,-6 C-9,-12 9,-12 9,-6 L14,12 C16,15 12,17 0,17 C-12,17 -16,15 -14,12 Z"
+            fill={OCHRE}
+          />
+          <path d="M-5,-4 L-8,10" stroke="#FFF8DC" strokeWidth="2.2" opacity="0.85" />
+          <ellipse cx="0" cy="14.5" rx="14" ry="3.2" fill="#C98A24" />
+          <circle cx="0" cy="17.5" r="3" fill={AMBER} />
+        </g>
+      );
+
+    /* W15. Phase 2 Secret: Glow Vial */
+    case 'glow-vial':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="2" r="22" fill={OCHRE} opacity={inTray ? '0.24' : '0.42'} stroke="none" />
+          {/* Cork */}
+          <path d="M-4.5,-22 L4.5,-22 L3.8,-15 L-3.8,-15 Z" fill="#C48B50" />
+          {/* Slim cylindrical apothecary phial */}
+          <rect x="-8.5" y="-15" width="17" height="34" rx="8" fill="#FFF8E2" />
+          {/* Radiant golden elixir inside */}
+          <path
+            d="M-7,-3 L7,-3 L7,11 C7,15 4,17.5 0,17.5 C-4,17.5 -7,15 -7,11 Z"
+            fill={OCHRE}
+            stroke="none"
+          />
+          {/* Floating light motes */}
+          <circle cx="-2" cy="5" r="2" fill="#FFFDF8" stroke="none" />
+          <circle cx="3" cy="10" r="1.4" fill="#FFFDF8" stroke="none" />
+          <circle cx="1" cy="0" r="1.3" fill="#FFFDF8" stroke="none" />
+          {/* Outer glass contour & rim */}
+          <rect x="-8.5" y="-15" width="17" height="34" rx="8" fill="none" />
+          <rect x="-6.5" y="-16" width="13" height="3.5" rx="1.5" fill={CREAM} />
         </g>
       );
   }
@@ -566,6 +939,127 @@ export const CoverPropArtwork: React.FC<CoverPropArtworkProps> = ({ id, isOpened
           <circle cx="-26" cy="5" r="2.2" fill={OCHRE} />
           <circle cx="24" cy="4" r="2.2" fill={OCHRE} />
           <path d="M26,5 Q34,12 31,19" fill="none" stroke={RUST} strokeWidth="1.8" />
+        </g>
+      );
+
+    /* ==================== WIZARDING COMMON ROOM COVER PROPS ==================== */
+
+    /* W-Cover 1. Wooden Trunk Lid -> flips open to reveal Starlight Crystal */
+    case 'cover-trunk-lid':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <ellipse cx="0" cy="26" rx="44" ry="10" fill="rgba(43,29,20,0.24)" stroke="none" />
+            {/* Flipped-back hinged trunk lid */}
+            <path d="M-38,-6 L-44,-36 L44,-36 L38,-6 Z" fill="#6E4427" />
+            <path d="M-34,-9 L-39,-31 L39,-31 L34,-9 Z" fill="#3E5E6B" strokeWidth="1.3" />
+            {/* Open velvet interior recess */}
+            <rect x="-38" y="-8" width="76" height="14" rx="3" fill="#2A4652" />
+            {/* Lower wooden trunk front framing the crystal */}
+            <rect x="-40" y="2" width="80" height="24" rx="4" fill="#8C5632" />
+            <rect x="-24" y="2" width="8" height="24" fill={RUST} />
+            <rect x="16" y="2" width="8" height="24" fill={RUST} />
+            <rect x="-6" y="2" width="12" height="8" rx="1.5" fill={OCHRE} />
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="26" rx="44" ry="10" fill="rgba(43,29,20,0.24)" stroke="none" />
+          {/* Closed oak steamer trunk */}
+          <rect x="-40" y="-12" width="80" height="38" rx="5" fill="#8C5632" />
+          {/* Domed trunk lid */}
+          <path d="M-41,-10 C-41,-22 41,-22 41,-10 L41,-2 L-41,-2 Z" fill="#734526" />
+          {/* Leather straps & brass corner brackets */}
+          <rect x="-24" y="-19" width="8" height="45" rx="1.5" fill={RUST} />
+          <rect x="16" y="-19" width="8" height="45" rx="1.5" fill={RUST} />
+          <rect x="-40" y="-12" width="8" height="8" fill={OCHRE} />
+          <rect x="32" y="-12" width="8" height="8" fill={OCHRE} />
+          <rect x="-40" y="18" width="8" height="8" fill={OCHRE} />
+          <rect x="32" y="18" width="8" height="8" fill={OCHRE} />
+          {/* Center brass latch */}
+          <rect x="-6.5" y="-6" width="13" height="11" rx="2" fill={OCHRE} />
+          <circle cx="0" cy="0" r="1.6" fill={INK} stroke="none" />
+        </g>
+      );
+
+    /* W-Cover 2. Hanging Dried Herb Bundle -> swings/parts to reveal Tiny Brass Bell */
+    case 'cover-herb-bundle':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            {/* Twine knot at beam */}
+            <line x1="0" y1="-34" x2="0" y2="-18" stroke="#B68A55" strokeWidth="2.4" />
+            {/* Left parted sprig cluster */}
+            <g transform="translate(-26, 2) rotate(26)">
+              <path d="M0,-22 C-10,-6 -12,12 -4,24 C4,12 6,-6 0,-22 Z" fill="#5D7452" />
+              <circle cx="-4" cy="14" r="3.5" fill={OCHRE} />
+              <circle cx="2" cy="8" r="3" fill={RUST} />
+            </g>
+            {/* Right parted sprig cluster */}
+            <g transform="translate(26, 2) rotate(-26)">
+              <path d="M0,-22 C-6,-6 -4,12 4,24 C12,12 10,-6 0,-22 Z" fill="#4E6648" />
+              <circle cx="4" cy="14" r="3.5" fill={OCHRE} />
+              <circle cx="-2" cy="8" r="3" fill="#7D6B94" />
+            </g>
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {/* Hanging twine */}
+          <line x1="0" y1="-36" x2="0" y2="-18" stroke="#B68A55" strokeWidth="2.6" />
+          {/* Lush tied upside-down dried herb bouquet */}
+          <path d="M-6,-20 C-22,-4 -26,18 -12,30 C-4,22 0,14 0,6 C0,14 4,22 12,30 C26,18 22,-4 6,-20 Z" fill="#5B7351" />
+          <path d="M0,-18 C-10,0 -10,20 0,32 C10,20 10,0 0,-18 Z" fill="#6F8960" />
+          {/* Dried lavender & golden marigold blooms */}
+          <circle cx="-11" cy="14" r="4" fill="#8C74A3" />
+          <circle cx="11" cy="12" r="4" fill={OCHRE} />
+          <circle cx="0" cy="22" r="4.2" fill={AMBER} />
+          <circle cx="-5" cy="4" r="3.2" fill={OCHRE} />
+          <circle cx="6" cy="2" r="3.2" fill={RUST} />
+          {/* Terracotta twine bow binding stems */}
+          <rect x="-9" y="-21" width="18" height="6" rx="2" fill={RUST} />
+        </g>
+      );
+
+    /* W-Cover 3. Stack of Spellbooks -> shifts apart to reveal Glow Vial */
+    case 'cover-spellbook-stack':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {/* Shifted left spellbook */}
+            <g transform="translate(-38, 8) rotate(-14)">
+              <rect x="-18" y="-8" width="36" height="16" rx="3" fill={RUST} />
+              <rect x="-14" y="-5" width="28" height="10" fill={CREAM} strokeWidth="1.2" />
+            </g>
+            {/* Shifted right spellbook */}
+            <g transform="translate(38, 10) rotate(16)">
+              <rect x="-18" y="-8" width="36" height="16" rx="3" fill={SLATE} />
+              <rect x="-14" y="-5" width="28" height="10" fill={CREAM} strokeWidth="1.2" />
+            </g>
+            {/* Bottom flat base tome */}
+            <rect x="-32" y="18" width="64" height="10" rx="3" fill="#6E4427" />
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="26" rx="40" ry="9" fill="rgba(43,29,20,0.22)" stroke="none" />
+          {/* Bottom heavy walnut tome */}
+          <rect x="-36" y="10" width="72" height="15" rx="3.5" fill="#6E4427" />
+          <rect x="-30" y="13" width="60" height="9" fill={CREAM} strokeWidth="1.2" />
+          <rect x="-36" y="10" width="14" height="15" rx="2" fill="#57341D" />
+          {/* Middle lakeside-slate spellbook */}
+          <rect x="-32" y="-4" width="66" height="14" rx="3.5" fill={SLATE} />
+          <rect x="-26" y="-1" width="54" height="8" fill={CREAM} strokeWidth="1.2" />
+          <rect x="-32" y="-4" width="13" height="14" rx="2" fill="#2E5F6E" />
+          <circle cx="-25.5" cy="3" r="2.2" fill={OCHRE} strokeWidth="1.2" />
+          {/* Top terracotta grimoire with golden clasp */}
+          <rect x="-28" y="-18" width="58" height="14" rx="3.5" fill={RUST} />
+          <rect x="-22" y="-15" width="46" height="8" fill={CREAM} strokeWidth="1.2" />
+          <rect x="-28" y="-18" width="12" height="14" rx="2" fill="#92361A" />
+          <rect x="6" y="-14" width="6" height="6" rx="1" fill={OCHRE} />
         </g>
       );
   }

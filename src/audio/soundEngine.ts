@@ -1,7 +1,9 @@
+import { CoverSoundType } from '../data/sceneManifest';
+
 /**
  * Procedural Web Audio API sound engine for Autumn Haven: Hidden Tales.
  * Zero external audio files — generates warm marimba pops, major triad chimes,
- * soft dry-leaf rustles, cover-prop foley, and golden-hour completion chords.
+ * soft dry-leaf/parchment rustles, cover-prop foley, and golden-hour completion chords.
  */
 
 class SoundEngine {
@@ -22,7 +24,9 @@ class SoundEngine {
     if (typeof window === 'undefined') return null;
 
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
@@ -53,7 +57,6 @@ class SoundEngine {
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    // Slight gentle pentatonic pitch lift as player gets closer to finishing
     const pitchShift = 1 + Math.min(progressRatio, 1) * 0.16;
 
     // 1. Warm wooden marimba pop
@@ -103,7 +106,7 @@ class SoundEngine {
     });
   }
 
-  /** Soft dry-leaf rustle for tapping empty scenery (zero penalty!) */
+  /** Soft dry-leaf / parchment brush rustle for tapping empty scenery (zero penalty!) */
   public playLeafRustle() {
     const ctx = this.getContext();
     if (!ctx) return;
@@ -131,56 +134,59 @@ class SoundEngine {
   }
 
   /** Distinct cozy foley when opening a Phase 2 interactive cover prop */
-  public playCoverReveal(type: 'leaves' | 'wicker' | 'tarp') {
+  public playCoverReveal(type: CoverSoundType) {
     const ctx = this.getContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
 
-    if (type === 'leaves') {
-      // Crisper double leaf scatter swoosh
-      [0, 0.08].forEach((offset, idx) => {
+    if (type === 'leaves' || type === 'herbs') {
+      // Crisp double botanical scatter/rustle swoosh
+      [0, 0.075].forEach((offset, idx) => {
         const src = ctx.createBufferSource();
         src.buffer = this.getNoiseBuffer(ctx);
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(2600 - idx * 500, now + offset);
-        filter.frequency.exponentialRampToValueAtTime(1100, now + offset + 0.25);
-        filter.Q.value = 1.2;
+        const baseFreq = type === 'herbs' ? 3100 : 2600;
+        filter.frequency.setValueAtTime(baseFreq - idx * 500, now + offset);
+        filter.frequency.exponentialRampToValueAtTime(1200, now + offset + 0.24);
+        filter.Q.value = 1.3;
 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.001, now + offset);
-        gain.gain.linearRampToValueAtTime(0.14, now + offset + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.28);
+        gain.gain.linearRampToValueAtTime(0.13, now + offset + 0.028);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.26);
 
         src.connect(filter);
         filter.connect(gain);
         gain.connect(ctx.destination);
         src.start(now + offset);
-        src.stop(now + offset + 0.3);
+        src.stop(now + offset + 0.28);
       });
-    } else if (type === 'wicker') {
-      // Cozy wooden lid flip + latch click
+    } else if (type === 'wicker' || type === 'trunk') {
+      // Cozy wooden lid flip & brass latch click
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(210, now);
-      osc.frequency.exponentialRampToValueAtTime(370, now + 0.09);
+      const startFreq = type === 'trunk' ? 165 : 210;
+      const endFreq = type === 'trunk' ? 310 : 370;
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.11);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      gain.gain.linearRampToValueAtTime(0.17, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.18);
+      osc.stop(now + 0.2);
     } else {
-      // Soft cloth canvas fold swoosh
+      // Soft cloth tarp fold or heavy leather spellbook slide
       const src = ctx.createBufferSource();
       src.buffer = this.getNoiseBuffer(ctx);
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(950, now);
-      filter.frequency.exponentialRampToValueAtTime(380, now + 0.24);
+      filter.frequency.setValueAtTime(type === 'books' ? 760 : 950, now);
+      filter.frequency.exponentialRampToValueAtTime(320, now + 0.24);
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.001, now);
@@ -199,14 +205,14 @@ class SoundEngine {
     const ping = ctx.createOscillator();
     const pingGain = ctx.createGain();
     ping.type = 'sine';
-    ping.frequency.setValueAtTime(880, pingStart);
+    ping.frequency.setValueAtTime(type === 'herbs' ? 1046.5 : 880, pingStart);
     pingGain.gain.setValueAtTime(0.001, pingStart);
-    pingGain.gain.linearRampToValueAtTime(0.09, pingStart + 0.015);
-    pingGain.gain.exponentialRampToValueAtTime(0.0008, pingStart + 0.32);
+    pingGain.gain.linearRampToValueAtTime(0.095, pingStart + 0.015);
+    pingGain.gain.exponentialRampToValueAtTime(0.0008, pingStart + 0.34);
     ping.connect(pingGain);
     pingGain.connect(ctx.destination);
     ping.start(pingStart);
-    ping.stop(pingStart + 0.35);
+    ping.stop(pingStart + 0.36);
   }
 
   /** Gentle wind-chime shimmer when activating Hint */
@@ -215,7 +221,7 @@ class SoundEngine {
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const notes = [587.33, 739.99, 880, 1174.66]; // D major 9 shimmer
+    const notes = [587.33, 739.99, 880, 1174.66];
     notes.forEach((freq, idx) => {
       const start = now + idx * 0.075;
       const osc = ctx.createOscillator();

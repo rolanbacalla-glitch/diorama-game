@@ -2,13 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CoverPropId,
   GameMode,
-  getItemsForMode,
+  getItemsForScene,
+  getOtherSceneId,
   HiddenItemDef,
   ItemId,
-  SCENE_MANIFEST,
+  SceneId,
+  SCENES_MANIFEST,
 } from './data/sceneManifest';
 import { soundEngine } from './audio/soundEngine';
 import { VillageDiorama } from './components/VillageDiorama';
+import { WizardingDiorama } from './components/WizardingDiorama';
 import { ChecklistTray } from './components/ChecklistTray';
 import { ControlDock } from './components/ControlDock';
 import {
@@ -23,6 +26,11 @@ import {
 } from './components/Overlays';
 
 type GameState = 'TITLE' | 'PLAYING' | 'COMPLETED';
+
+interface SceneProgress {
+  collectedIds: Set<ItemId>;
+  openedCovers: Set<CoverPropId>;
+}
 
 interface CameraState {
   tx: number;
@@ -41,8 +49,8 @@ interface CameraTween {
   duration: number;
 }
 
-const WORLD_W = SCENE_MANIFEST.worldWidth;
-const WORLD_H = SCENE_MANIFEST.worldHeight;
+const WORLD_W = 1600;
+const WORLD_H = 1200;
 const MIN_ZOOM = 1.0;
 const MAX_ZOOM = 2.5;
 const PAN_THRESHOLD_PX = 8;
@@ -51,11 +59,19 @@ function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
 }
 
+function createInitialProgress(): Record<SceneId, SceneProgress> {
+  return {
+    riverside: { collectedIds: new Set(), openedCovers: new Set() },
+    wizarding_room: { collectedIds: new Set(), openedCovers: new Set() },
+  };
+}
+
 export default function App() {
   const [gameState, setGameState] = useState<GameState>('TITLE');
+  const [sceneId, setSceneId] = useState<SceneId>('riverside');
   const [mode, setMode] = useState<GameMode>('phase1');
-  const [collectedIds, setCollectedIds] = useState<Set<ItemId>>(() => new Set());
-  const [openedCovers, setOpenedCovers] = useState<Set<CoverPropId>>(() => new Set());
+  const [progressByScene, setProgressByScene] =
+    useState<Record<SceneId, SceneProgress>>(createInitialProgress);
 
   // Settings & accessibility state
   const [isMuted, setIsMuted] = useState(false);
@@ -76,7 +92,21 @@ export default function App() {
   const [sparkles, setSparkles] = useState<SparkleEffect[]>([]);
   const [flyingClones, setFlyingClones] = useState<FlyingCloneEffect[]>([]);
 
-  const activeItems = useMemo(() => getItemsForMode(mode), [mode]);
+  const activeScene = SCENES_MANIFEST[sceneId];
+  const activeItems = useMemo(() => getItemsForScene(sceneId, mode), [sceneId, mode]);
+  const currentProgress = progressByScene[sceneId];
+
+  // Collected IDs scoped strictly to activeItems (keeps Phase 1 count exact even if Phase 2 items were collected)
+  const activeCollectedIds = useMemo(() => {
+    const allowed = new Set(activeItems.map((i) => i.id));
+    const scoped = new Set<ItemId>();
+    currentProgress.collectedIds.forEach((id) => {
+      if (allowed.has(id)) scoped.add(id);
+    });
+    return scoped;
+  }, [activeItems, currentProgress.collectedIds]);
+
+  const openedCovers = currentProgress.openedCovers;
 
   // DOM & 60fps Camera refs (mutated in rAF to avoid React re-renders during drag/pinch)
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -149,7 +179,6 @@ export default function App() {
       const effScale = getBaseScale() * clampedZoom;
       const { width, height } = stageSizeRef.current;
       const rawTx = width / 2 - worldX * effScale;
-      // Offset vertical center slightly upward so bottom floating dock never crowds a centered item
       const rawTy = height * 0.47 - worldY * effScale;
       return clampCamera(rawTx, rawTy, clampedZoom);
     },
@@ -194,8 +223,8 @@ export default function App() {
           cameraRef.current.ty === 0;
         stageSizeRef.current = { width: rect.width, height: rect.height };
         if (isFirst) {
-          // Frame the heart of the autumn riverside village (Cozy Nook & river bend)
-          const initial = getCenteredCamera(860, 680, 1.0);
+          const focus = SCENES_MANIFEST[sceneId].defaultFocus;
+          const initial = getCenteredCamera(focus.x, focus.y, 1.0);
           applyCameraTransform(initial, true);
         } else {
           const clamped = clampCamera(
@@ -212,7 +241,7 @@ export default function App() {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [applyCameraTransform, clampCamera, getCenteredCamera]);
+  }, [applyCameraTransform, clampCamera, getCenteredCamera, sceneId]);
 
   // Main 60fps animation loop for inertia panning, camera tweens, and Title Screen gentle drift
   useEffect(() => {
@@ -223,15 +252,14 @@ export default function App() {
       const dt = Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
 
-      // 1. Live atmospheric gentle pan on Title Screen
       if (gameState === 'TITLE' && !reducedMotion) {
         const t = now * 0.00022;
-        const focusX = 830 + Math.sin(t) * 210;
-        const focusY = 660 + Math.cos(t * 0.8) * 110;
+        const base = SCENES_MANIFEST[sceneId].defaultFocus;
+        const focusX = base.x + Math.sin(t) * 200;
+        const focusY = base.y + Math.cos(t * 0.8) * 105;
         const cam = getCenteredCamera(focusX, focusY, 1.18);
         applyCameraTransform(cam, false);
       } else if (tweenRef.current) {
-        // 2. Smooth cubic ease-out camera tween (Hint / Zoom Reset / Double-Tap Zoom)
         const tw = tweenRef.current;
         const rawProgress = (now - tw.startTime) / tw.duration;
         const p = clamp(rawProgress, 0, 1);
@@ -250,7 +278,6 @@ export default function App() {
         !pinchRef.current &&
         (Math.abs(velocityRef.current.vx) > 0.02 || Math.abs(velocityRef.current.vy) > 0.02)
       ) {
-        // 3. Smooth inertia glide after finger/mouse drag release
         const decay = Math.pow(0.91, dt * 60);
         velocityRef.current.vx *= decay;
         velocityRef.current.vy *= decay;
@@ -261,7 +288,6 @@ export default function App() {
           cur.ty + velocityRef.current.vy * (dt * 1000),
           cur.zoom
         );
-        // Stop inertia cleanly when hitting diorama edge
         if (next.tx === cur.tx) velocityRef.current.vx = 0;
         if (next.ty === cur.ty) velocityRef.current.vy = 0;
         applyCameraTransform(next, false);
@@ -272,9 +298,8 @@ export default function App() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [applyCameraTransform, clampCamera, gameState, getCenteredCamera, reducedMotion]);
+  }, [applyCameraTransform, clampCamera, gameState, getCenteredCamera, reducedMotion, sceneId]);
 
-  // Spawn temporary sparkle or leaf rustle puff
   const spawnSparkle = useCallback((x: number, y: number, kind: 'collect' | 'rustle') => {
     const id = effectIdRef.current++;
     setSparkles((prev) => [...prev, { id, x, y, kind }]);
@@ -286,48 +311,67 @@ export default function App() {
   // Collect a discovered item with full audiovisual juice
   const collectItem = useCallback(
     (item: HiddenItemDef, screenX: number, screenY: number) => {
-      setCollectedIds((prev) => {
-        if (prev.has(item.id)) return prev;
-        const next = new Set(prev);
-        next.add(item.id);
+      if (currentProgress.collectedIds.has(item.id)) return;
 
-        const total = activeItems.length;
-        soundEngine.playCollectChime(next.size / total);
-        spawnSparkle(screenX, screenY, 'collect');
-        setHintTarget(null);
+      const nextCollected = new Set(currentProgress.collectedIds);
+      nextCollected.add(item.id);
 
-        // Find the target checklist tile slot in the top tray for the curved flying clone arc
-        const tileEl = document.querySelector<HTMLElement>(`[data-tile-id="${item.id}"]`);
-        const rect = tileEl?.getBoundingClientRect();
-        const toX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.5;
-        const toY = rect ? rect.top + rect.height / 2 : 76;
+      setProgressByScene((prev) => ({
+        ...prev,
+        [sceneId]: {
+          ...prev[sceneId],
+          collectedIds: nextCollected,
+        },
+      }));
 
-        const cloneId = effectIdRef.current++;
-        setFlyingClones((clones) => [
-          ...clones,
-          { id: cloneId, itemId: item.id, fromX: screenX, fromY: screenY, toX, toY },
-        ]);
-        window.setTimeout(() => {
-          setFlyingClones((clones) => clones.filter((c) => c.id !== cloneId));
-        }, 720);
-
-        // Check for scene completion!
-        if (next.size >= total) {
-          window.setTimeout(() => {
-            setGameState('COMPLETED');
-            soundEngine.playVictoryFanfare();
-            const overview = getCenteredCamera(860, 660, 1.0);
-            animateCameraTo(overview, 650);
-          }, 680);
-        }
-
-        return next;
+      const activeIdSet = new Set(activeItems.map((i) => i.id));
+      let activeFoundCount = 0;
+      nextCollected.forEach((id) => {
+        if (activeIdSet.has(id)) activeFoundCount++;
       });
+
+      const total = activeItems.length;
+      soundEngine.playCollectChime(activeFoundCount / total);
+      spawnSparkle(screenX, screenY, 'collect');
+      setHintTarget(null);
+
+      // Curved flying clone into top checklist tray slot
+      const tileEl = document.querySelector<HTMLElement>(`[data-tile-id="${item.id}"]`);
+      const rect = tileEl?.getBoundingClientRect();
+      const toX = rect ? rect.left + rect.width / 2 : window.innerWidth * 0.5;
+      const toY = rect ? rect.top + rect.height / 2 : 76;
+
+      const cloneId = effectIdRef.current++;
+      setFlyingClones((clones) => [
+        ...clones,
+        { id: cloneId, itemId: item.id, fromX: screenX, fromY: screenY, toX, toY },
+      ]);
+      window.setTimeout(() => {
+        setFlyingClones((clones) => clones.filter((c) => c.id !== cloneId));
+      }, 720);
+
+      // Scene Completion Celebration!
+      if (activeFoundCount >= total) {
+        const focus = SCENES_MANIFEST[sceneId].defaultFocus;
+        window.setTimeout(() => {
+          setGameState('COMPLETED');
+          soundEngine.playVictoryFanfare();
+          const overview = getCenteredCamera(focus.x, focus.y, 1.0);
+          animateCameraTo(overview, 650);
+        }, 680);
+      }
     },
-    [activeItems.length, animateCameraTo, getCenteredCamera, spawnSparkle]
+    [
+      activeItems,
+      animateCameraTo,
+      currentProgress.collectedIds,
+      getCenteredCamera,
+      sceneId,
+      spawnSparkle,
+    ]
   );
 
-  // Accessible Screen-Space Hit Testing (guarantees >= 24px radius / 48x48px hit targets)
+  // Accessible Screen-Space Hit Testing (guarantees >= 24px radius / 48x48px touch target)
   const handleStageTap = useCallback(
     (clientX: number, clientY: number) => {
       if (gameState !== 'PLAYING' || !stageRef.current) return;
@@ -345,11 +389,11 @@ export default function App() {
       let bestItemDist = Infinity;
 
       for (const item of activeItems) {
-        if (collectedIds.has(item.id)) continue;
+        if (activeCollectedIds.has(item.id)) continue;
         if (item.coverPropId && !openedCovers.has(item.coverPropId)) continue;
 
         const distPx = Math.hypot((item.x - wx) * effScale, (item.y - wy) * effScale);
-        const minHitPx = Math.max(item.hitRadius * effScale, 26); // >= 24px screen radius guaranteed
+        const minHitPx = Math.max(item.hitRadius * effScale, 26);
         if (distPx <= minHitPx && distPx < bestItemDist) {
           bestItem = item;
           bestItemDist = distPx;
@@ -364,16 +408,22 @@ export default function App() {
 
       // 2. In Phase 2, check interactive unopened cover props
       if (mode === 'phase2') {
-        for (const cover of SCENE_MANIFEST.coverProps) {
+        for (const cover of activeScene.coverProps) {
           if (openedCovers.has(cover.id)) continue;
           const distPx = Math.hypot((cover.x - wx) * effScale, (cover.y - wy) * effScale);
           const minHitPx = Math.max(cover.hitRadius * effScale, 32);
           if (distPx <= minHitPx) {
             lastEmptyTapRef.current = null;
-            setOpenedCovers((prev) => {
-              const next = new Set(prev);
-              next.add(cover.id);
-              return next;
+            setProgressByScene((prev) => {
+              const nextCovers = new Set(prev[sceneId].openedCovers);
+              nextCovers.add(cover.id);
+              return {
+                ...prev,
+                [sceneId]: {
+                  ...prev[sceneId],
+                  openedCovers: nextCovers,
+                },
+              };
             });
             soundEngine.playCoverReveal(cover.soundType);
             spawnSparkle(clientX, clientY, 'collect');
@@ -382,7 +432,7 @@ export default function App() {
         }
       }
 
-      // 3. Empty scenery tap: check double-tap zoom, otherwise play cozy dry-leaf rustle (zero penalty!)
+      // 3. Empty scenery tap: double-tap zoom or gentle brush/rustle (zero penalty!)
       const now = performance.now();
       const prevTap = lastEmptyTapRef.current;
       if (
@@ -403,20 +453,22 @@ export default function App() {
       spawnSparkle(clientX, clientY, 'rustle');
     },
     [
+      activeCollectedIds,
       activeItems,
+      activeScene.coverProps,
       animateCameraTo,
       collectItem,
-      collectedIds,
       gameState,
       getBaseScale,
       getCenteredCamera,
       mode,
       openedCovers,
+      sceneId,
       spawnSparkle,
     ]
   );
 
-  // Pointer Events on the Diorama Stage (Pan vs Tap + Two-Finger Pinch Zoom + Inertia)
+  // Pointer Events on the Diorama Stage (8px Pan vs Tap + Two-Finger Pinch + Inertia)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (gameState !== 'PLAYING') return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -428,7 +480,6 @@ export default function App() {
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
     if (activePointersRef.current.size === 2 && stageRef.current) {
-      // Begin two-finger pinch-to-zoom anchored at midpoint
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       const midX = (pts[0].x + pts[1].x) / 2;
@@ -470,7 +521,6 @@ export default function App() {
 
     activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // Two-finger pinch zoom
     if (activePointersRef.current.size === 2 && pinchRef.current && stageRef.current) {
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -490,7 +540,6 @@ export default function App() {
       return;
     }
 
-    // Single-pointer pan
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
 
@@ -508,7 +557,6 @@ export default function App() {
       const cur = cameraRef.current;
       applyCameraTransform(clampCamera(cur.tx + dx, cur.ty + dy, cur.zoom), false);
 
-      // Exponentially smoothed velocity for cozy inertia glide
       velocityRef.current.vx = velocityRef.current.vx * 0.45 + (dx / dtMs) * 0.55;
       velocityRef.current.vy = velocityRef.current.vy * 0.45 + (dy / dtMs) * 0.55;
 
@@ -536,7 +584,7 @@ export default function App() {
     }
   };
 
-  // Mouse-wheel zoom anchored cleanly under the cursor (non-passive to prevent browser scroll bounce)
+  // Non-passive mouse-wheel zoom anchored cleanly under the cursor
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -569,10 +617,10 @@ export default function App() {
     return () => el.removeEventListener('wheel', onWheel);
   }, [applyCameraTransform, clampCamera, gameState, getBaseScale]);
 
-  // Hint Action: Pan camera to uncollected item + send golden autumn leaf arc + 3 whisper ripples
+  // Hint Action: Pan camera to uncollected item + golden leaf/spark arc + 3 whisper ripples
   const triggerHint = useCallback(() => {
     if (gameState !== 'PLAYING' || !stageRef.current) return;
-    const nextUncollected = activeItems.find((item) => !collectedIds.has(item.id));
+    const nextUncollected = activeItems.find((item) => !activeCollectedIds.has(item.id));
     if (!nextUncollected) return;
 
     soundEngine.playHintWhisper();
@@ -581,7 +629,6 @@ export default function App() {
     const destCam = getCenteredCamera(nextUncollected.x, nextUncollected.y, targetZoom);
     animateCameraTo(destCam, 540);
 
-    // Compute screen-space start (checklist tile) & destination (post-pan target position) for golden leaf arc
     const tileEl = document.querySelector<HTMLElement>(
       `[data-tile-id="${nextUncollected.id}"]`
     );
@@ -608,13 +655,21 @@ export default function App() {
     hintTimeoutRef.current = window.setTimeout(() => {
       setHintTarget(null);
     }, 4800);
-  }, [activeItems, animateCameraTo, collectedIds, gameState, getBaseScale, getCenteredCamera]);
+  }, [
+    activeCollectedIds,
+    activeItems,
+    animateCameraTo,
+    gameState,
+    getBaseScale,
+    getCenteredCamera,
+  ]);
 
   const handleResetZoom = useCallback(() => {
     soundEngine.playUiClick();
-    const overview = getCenteredCamera(840, 680, 1.0);
+    const focus = SCENES_MANIFEST[sceneId].defaultFocus;
+    const overview = getCenteredCamera(focus.x, focus.y, 1.0);
     animateCameraTo(overview, 400);
-  }, [animateCameraTo, getCenteredCamera]);
+  }, [animateCameraTo, getCenteredCamera, sceneId]);
 
   const handleToggleAudio = useCallback(() => {
     setIsMuted((prev) => {
@@ -627,40 +682,68 @@ export default function App() {
     });
   }, []);
 
-  const resetProgress = useCallback(
-    (nextMode?: GameMode) => {
-      if (nextMode) {
-        setMode(nextMode);
-      }
-      setCollectedIds(new Set());
-      setOpenedCovers(new Set());
+  const resetCurrentScene = useCallback(
+    (targetSceneId?: SceneId, targetMode?: GameMode) => {
+      const nextScene = targetSceneId ?? sceneId;
+      const nextMode = targetMode ?? mode;
+      setSceneId(nextScene);
+      setMode(nextMode);
+      setProgressByScene((prev) => ({
+        ...prev,
+        [nextScene]: { collectedIds: new Set(), openedCovers: new Set() },
+      }));
       setHintTarget(null);
       setHintArc(null);
       setInspectedItem(null);
       setSettingsOpen(false);
       setGameState('PLAYING');
-      const overview = getCenteredCamera(860, 680, 1.0);
-      animateCameraTo(overview, 450);
+      const focus = SCENES_MANIFEST[nextScene].defaultFocus;
+      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
     },
-    [animateCameraTo, getCenteredCamera]
+    [animateCameraTo, getCenteredCamera, mode, sceneId]
   );
+
+  // Seamless diorama switch from Settings (preserves each diorama's found progress!)
+  const handleSwitchSceneInSettings = useCallback(
+    (nextSceneId: SceneId) => {
+      soundEngine.playUiClick();
+      if (nextSceneId === sceneId) return;
+      setSceneId(nextSceneId);
+      setHintTarget(null);
+      setHintArc(null);
+      setInspectedItem(null);
+      const focus = SCENES_MANIFEST[nextSceneId].defaultFocus;
+      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 420);
+    },
+    [animateCameraTo, getCenteredCamera, sceneId]
+  );
+
+  // Seamless switch to the other diorama from Completion Postcard
+  const handleVisitOtherDiorama = useCallback(() => {
+    soundEngine.playUiClick();
+    const nextSceneId = getOtherSceneId(sceneId);
+    const nextItems = getItemsForScene(nextSceneId, mode);
+    const nextProgress = progressByScene[nextSceneId];
+    const alreadyComplete = nextItems.every((it) => nextProgress.collectedIds.has(it.id));
+
+    if (alreadyComplete) {
+      resetCurrentScene(nextSceneId, mode);
+    } else {
+      setSceneId(nextSceneId);
+      setHintTarget(null);
+      setHintArc(null);
+      setInspectedItem(null);
+      setGameState('PLAYING');
+      const focus = SCENES_MANIFEST[nextSceneId].defaultFocus;
+      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
+    }
+  }, [animateCameraTo, getCenteredCamera, mode, progressByScene, resetCurrentScene, sceneId]);
 
   const handleChangeModeInSettings = useCallback(
     (nextMode: GameMode) => {
       soundEngine.playUiClick();
       if (nextMode === mode) return;
       setMode(nextMode);
-      // Keep any Phase 1 progress cleanly; if switching back to phase1, strip phase2 IDs
-      if (nextMode === 'phase1') {
-        setCollectedIds((prev) => {
-          const filtered = new Set<ItemId>();
-          const phase1Ids = new Set(getItemsForMode('phase1').map((i) => i.id));
-          prev.forEach((id) => {
-            if (phase1Ids.has(id)) filtered.add(id);
-          });
-          return filtered;
-        });
-      }
       setHintTarget(null);
     },
     [mode]
@@ -668,8 +751,16 @@ export default function App() {
 
   const handleStartGame = useCallback(() => {
     soundEngine.playUiClick();
-    resetProgress();
-  }, [resetProgress]);
+    const items = getItemsForScene(sceneId, mode);
+    const alreadyComplete = items.every((it) => progressByScene[sceneId].collectedIds.has(it.id));
+    if (alreadyComplete) {
+      resetCurrentScene(sceneId, mode);
+    } else {
+      setGameState('PLAYING');
+      const focus = SCENES_MANIFEST[sceneId].defaultFocus;
+      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
+    }
+  }, [animateCameraTo, getCenteredCamera, mode, progressByScene, resetCurrentScene, sceneId]);
 
   // Keyboard shortcuts during active play
   useEffect(() => {
@@ -711,8 +802,9 @@ export default function App() {
       {/* Top Sticky Stitched Checklist Tray (visible during active play & completion) */}
       {gameState !== 'TITLE' && (
         <ChecklistTray
+          sceneId={sceneId}
           items={activeItems}
-          collectedIds={collectedIds}
+          collectedIds={activeCollectedIds}
           reducedMotion={reducedMotion}
           onInspectItem={(item) => {
             soundEngine.playUiClick();
@@ -728,9 +820,11 @@ export default function App() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}
         onPointerCancel={handlePointerUpOrCancel}
-        className="relative z-[1] flex-1 overflow-hidden bg-[#E9C78A] cursor-grab active:cursor-grabbing"
+        className={`relative z-[1] flex-1 overflow-hidden cursor-grab active:cursor-grabbing ${
+          sceneId === 'riverside' ? 'bg-[#E9C78A]' : 'bg-[#774829]'
+        }`}
         style={{ touchAction: 'none' }}
-        aria-label="Autumn Haven riverside village diorama"
+        aria-label={`${activeScene.title} interactive diorama`}
       >
         <div
           ref={worldLayerRef}
@@ -741,14 +835,25 @@ export default function App() {
             transformOrigin: '0 0',
           }}
         >
-          <VillageDiorama
-            mode={mode}
-            collectedIds={collectedIds}
-            openedCovers={openedCovers}
-            highContrastAssist={highContrastAssist}
-            hintTarget={hintTarget}
-            isCompleted={gameState === 'COMPLETED'}
-          />
+          {sceneId === 'riverside' ? (
+            <VillageDiorama
+              mode={mode}
+              collectedIds={activeCollectedIds}
+              openedCovers={openedCovers}
+              highContrastAssist={highContrastAssist}
+              hintTarget={hintTarget}
+              isCompleted={gameState === 'COMPLETED'}
+            />
+          ) : (
+            <WizardingDiorama
+              mode={mode}
+              collectedIds={activeCollectedIds}
+              openedCovers={openedCovers}
+              highContrastAssist={highContrastAssist}
+              hintTarget={hintTarget}
+              isCompleted={gameState === 'COMPLETED'}
+            />
+          )}
         </div>
       </main>
 
@@ -757,7 +862,7 @@ export default function App() {
         <ControlDock
           zoom={zoomDisplay}
           isMuted={isMuted}
-          canHint={collectedIds.size < activeItems.length}
+          canHint={activeCollectedIds.size < activeItems.length}
           onHint={triggerHint}
           onResetZoom={handleResetZoom}
           onToggleAudio={handleToggleAudio}
@@ -768,10 +873,17 @@ export default function App() {
         />
       )}
 
-      {/* Title Screen Shell (over live atmospheric village pan) */}
+      {/* Title Screen Shell (over live atmospheric diorama pan) */}
       {gameState === 'TITLE' && (
         <TitleScreen
+          sceneId={sceneId}
           mode={mode}
+          onSelectScene={(nextScene) => {
+            soundEngine.playUiClick();
+            setSceneId(nextScene);
+            const focus = SCENES_MANIFEST[nextScene].defaultFocus;
+            applyCameraTransform(getCenteredCamera(focus.x, focus.y, 1.15), false);
+          }}
           onSelectMode={(m) => {
             soundEngine.playUiClick();
             setMode(m);
@@ -782,17 +894,19 @@ export default function App() {
 
       {/* Floating Loupe Inspection Card (Long-press >= 500ms on checklist tile) */}
       <LoupeModal
+        sceneId={sceneId}
         item={inspectedItem}
-        isCollected={inspectedItem ? collectedIds.has(inspectedItem.id) : false}
+        isCollected={inspectedItem ? activeCollectedIds.has(inspectedItem.id) : false}
         onClose={() => {
           soundEngine.playUiClick();
           setInspectedItem(null);
         }}
       />
 
-      {/* Accessibility & Mode Settings Modal */}
+      {/* Scene, Mode & Accessibility Settings Modal */}
       <SettingsModal
         isOpen={settingsOpen}
+        sceneId={sceneId}
         mode={mode}
         highContrastAssist={highContrastAssist}
         reducedMotion={reducedMotion}
@@ -800,6 +914,7 @@ export default function App() {
           soundEngine.playUiClick();
           setSettingsOpen(false);
         }}
+        onChangeScene={handleSwitchSceneInSettings}
         onChangeMode={handleChangeModeInSettings}
         onToggleHighContrast={() => {
           soundEngine.playUiClick();
@@ -811,7 +926,7 @@ export default function App() {
         }}
         onRestart={() => {
           soundEngine.playUiClick();
-          resetProgress();
+          resetCurrentScene(sceneId, mode);
         }}
         onReturnTitle={() => {
           soundEngine.playUiClick();
@@ -820,25 +935,35 @@ export default function App() {
         }}
       />
 
-      {/* Scene Completion Celebration Postcard */}
+      {/* Scene Completion Celebration Card */}
       {gameState === 'COMPLETED' && (
         <CompletionPostcard
+          sceneId={sceneId}
           mode={mode}
           totalFound={activeItems.length}
           reducedMotion={reducedMotion}
           onReplay={() => {
             soundEngine.playUiClick();
-            resetProgress(mode);
+            resetCurrentScene(sceneId, mode);
           }}
           onTryOtherMode={() => {
             soundEngine.playUiClick();
-            resetProgress(mode === 'phase1' ? 'phase2' : 'phase1');
+            const nextMode: GameMode = mode === 'phase1' ? 'phase2' : 'phase1';
+            if (nextMode === 'phase2') {
+              // Seamless upgrade from completed Phase 1 -> keep Phase 1 found items & hunt the +3 secrets!
+              setMode('phase2');
+              setGameState('PLAYING');
+            } else {
+              resetCurrentScene(sceneId, 'phase1');
+            }
           }}
+          onTryOtherScene={handleVisitOtherDiorama}
         />
       )}
 
-      {/* Screen-Space Sparkle Bursts, Flying Clones, and Golden Hint Leaf Arc */}
+      {/* Screen-Space Sparkle Bursts, Flying Clones, and Golden Hint Arc */}
       <EffectsLayer
+        sceneId={sceneId}
         sparkles={sparkles}
         flyingClones={flyingClones}
         hintArc={hintArc}

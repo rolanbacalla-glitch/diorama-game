@@ -1,9 +1,10 @@
 import React, { useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
-import { HiddenItemDef, ItemId } from '../data/sceneManifest';
+import { HiddenItemDef, ItemId, SceneId } from '../data/sceneManifest';
 import { ItemArtwork } from './ItemArtwork';
 
 interface ChecklistTrayProps {
+  sceneId: SceneId;
   items: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   reducedMotion: boolean;
@@ -11,6 +12,7 @@ interface ChecklistTrayProps {
 }
 
 export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
+  sceneId,
   items,
   collectedIds,
   reducedMotion,
@@ -75,25 +77,37 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
           aria-live="polite"
           aria-label={`Found ${foundCount} of ${totalCount} items`}
         >
-          {/* Tiny autumn leaf crest */}
+          {/* Scene emblem crest (autumn leaf for Riverside, golden star for Wizarding Room) */}
           <svg
             viewBox="0 0 28 28"
             className="mb-1.5 h-6 w-6 shrink-0"
             aria-hidden="true"
           >
-            <path
-              d="M14,3 C17,8 22,9 23,14 C23,19 18,22 14,22 C10,22 5,19 5,14 C6,9 11,8 14,3 Z"
-              fill="#FDF6EC"
-              stroke="#2B1D14"
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M14,8 L14,25 M14,14 L18,11 M14,17 L10,14"
-              stroke="#2B1D14"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
+            {sceneId === 'riverside' ? (
+              <>
+                <path
+                  d="M14,3 C17,8 22,9 23,14 C23,19 18,22 14,22 C10,22 5,19 5,14 C6,9 11,8 14,3 Z"
+                  fill="#FDF6EC"
+                  stroke="#2B1D14"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M14,8 L14,25 M14,14 L18,11 M14,17 L10,14"
+                  stroke="#2B1D14"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </>
+            ) : (
+              <path
+                d="M14,3 L17,11 L25,14 L17,17 L14,25 L11,17 L3,14 L11,11 Z"
+                fill="#FDF6EC"
+                stroke="#2B1D14"
+                strokeWidth="1.9"
+                strokeLinejoin="round"
+              />
+            )}
           </svg>
           <span className="tabular-nums text-[20px] font-extrabold leading-none">
             {foundCount}
