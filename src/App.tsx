@@ -98,6 +98,8 @@ export default function App() {
   const [zoomDisplay, setZoomDisplay] = useState(1.0);
   const [hintTarget, setHintTarget] = useState<HintTarget | null>(null);
   const [hintArc, setHintArc] = useState<HintLeafArcEffect | null>(null);
+  const [aiHintText, setAiHintText] = useState<string | null>(null);
+  const aiHintTimeoutRef = useRef<number | null>(null);
   const [sparkles, setSparkles] = useState<SparkleEffect[]>([]);
   const [flyingClones, setFlyingClones] = useState<FlyingCloneEffect[]>([]);
 
@@ -692,6 +694,34 @@ export default function App() {
     hintTimeoutRef.current = window.setTimeout(() => {
       setHintTarget(null);
     }, isZoneHint ? 5600 : 4800);
+
+    // Fetch a non-blocking AI whisper hint from the local Ollama proxy
+    void (async () => {
+      try {
+        const res = await fetch('/api/hint', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sceneId: activeScene.id,
+            itemName: nextUncollected.name,
+            itemClue: nextUncollected.clue,
+          }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { hint?: string };
+        if (data.hint) {
+          setAiHintText(data.hint);
+          if (aiHintTimeoutRef.current !== null) {
+            window.clearTimeout(aiHintTimeoutRef.current);
+          }
+          aiHintTimeoutRef.current = window.setTimeout(() => {
+            setAiHintText(null);
+          }, 6500);
+        }
+      } catch {
+        // Silently ignore if the AI hint server is offline
+      }
+    })();
   }, [
     activeCollectedIds,
     activeItems,
@@ -1005,6 +1035,19 @@ export default function App() {
           onNextDifficulty={handleAdvanceDifficulty}
           onTryOtherScene={handleVisitOtherDiorama}
         />
+      )}
+
+      {/* AI Hint Whisper Pill */}
+      {aiHintText && gameState === 'PLAYING' && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4"
+        >
+          <div className="max-w-md rounded-2xl border-[1.5px] border-[#2B1D14] bg-[#FDF6EC]/95 px-4 py-2.5 text-center text-sm font-medium text-[#2B1D14] shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14] backdrop-blur-md">
+            {aiHintText}
+          </div>
+        </div>
       )}
 
       {/* Screen-Space Sparkle Bursts, Flying Clones, and Golden Hint Arc */}
