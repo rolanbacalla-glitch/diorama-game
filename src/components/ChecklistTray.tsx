@@ -1,10 +1,17 @@
 import React, { useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
-import { HiddenItemDef, ItemId, SceneId } from '../data/sceneManifest';
+import {
+  DIFFICULTY_META,
+  DifficultyLevel,
+  HiddenItemDef,
+  ItemId,
+  SceneId,
+} from '../data/sceneManifest';
 import { ItemArtwork } from './ItemArtwork';
 
 interface ChecklistTrayProps {
   sceneId: SceneId;
+  difficulty: DifficultyLevel;
   items: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   reducedMotion: boolean;
@@ -13,6 +20,7 @@ interface ChecklistTrayProps {
 
 export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
   sceneId,
+  difficulty,
   items,
   collectedIds,
   reducedMotion,
@@ -20,6 +28,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
 }) => {
   const holdTimerRef = useRef<number | null>(null);
   const holdStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const diffConfig = DIFFICULTY_META[difficulty];
 
   // Smoothly re-sort collected tiles to the trailing end while preserving natural order
   const sortedItems = useMemo(() => {
@@ -55,7 +64,6 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
     if (!holdStartPosRef.current) return;
     const dx = e.clientX - holdStartPosRef.current.x;
     const dy = e.clientY - holdStartPosRef.current.y;
-    // Cancel long-press if user starts horizontally scrolling the tray
     if (Math.hypot(dx, dy) > 8) {
       clearHold();
     }
@@ -70,17 +78,35 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
       }}
       aria-label="Hidden items checklist"
     >
+      {/* Shared Ink Walnut (#2B1D14) silhouette filter for Master difficulty tiles & Loupe */}
+      <svg aria-hidden="true" width="0" height="0" className="absolute pointer-events-none">
+        <defs>
+          <filter id="ink-silhouette" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0.169
+                      0 0 0 0 0.114
+                      0 0 0 0 0.078
+                      0 0 0 1 0"
+            />
+            <feComponentTransfer>
+              <feFuncA type="linear" slope="5" intercept="-1.8" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 sm:px-4">
         {/* Left Vertical Progress Pill (#E8A838 fill, #2B1D14 bold text, 12px radius) */}
         <div
           className="flex h-[120px] w-[58px] shrink-0 flex-col items-center justify-center rounded-[12px] border-2 border-[#2B1D14] bg-[#E8A838] px-1.5 text-[#2B1D14] shadow-[0_2px_0_#2B1D14]"
           aria-live="polite"
-          aria-label={`Found ${foundCount} of ${totalCount} items`}
+          aria-label={`Level ${diffConfig.levelNumber} ${diffConfig.label}: Found ${foundCount} of ${totalCount} items`}
         >
-          {/* Scene emblem crest (autumn leaf for Riverside, golden star for Wizarding Room) */}
+          {/* Scene emblem crest */}
           <svg
             viewBox="0 0 28 28"
-            className="mb-1.5 h-6 w-6 shrink-0"
+            className="mb-1 h-5 w-5 shrink-0"
             aria-hidden="true"
           >
             {sceneId === 'riverside' ? (
@@ -109,16 +135,33 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
               />
             )}
           </svg>
-          <span className="tabular-nums text-[20px] font-extrabold leading-none">
+
+          <span className="tabular-nums text-[19px] font-extrabold leading-none">
             {foundCount}
           </span>
           <span
             className="my-1 block h-[1.5px] w-7 bg-[#2B1D14]/45"
             aria-hidden="true"
           />
-          <span className="tabular-nums text-[14px] font-bold leading-none opacity-85">
+          <span className="tabular-nums text-[13.5px] font-bold leading-none opacity-85">
             {totalCount}
           </span>
+
+          {/* Difficulty Tier Dots (1 = Cozy, 2 = Explorer, 3 = Master) */}
+          <div
+            className="mt-1.5 flex items-center gap-[3px]"
+            aria-hidden="true"
+            title={`Level ${diffConfig.levelNumber}: ${diffConfig.label}`}
+          >
+            {[1, 2, 3].map((dot) => (
+              <span
+                key={dot}
+                className={`block h-[5px] w-[5px] rounded-full border border-[#2B1D14] ${
+                  dot <= diffConfig.levelNumber ? 'bg-[#2B1D14]' : 'bg-[#FDF6EC]/70'
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Two-Row Horizontally Scrollable Stitched Linen Icon Tiles (56x56 touch targets) */}
@@ -128,6 +171,8 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
         >
           {sortedItems.map((item) => {
             const isCollected = collectedIds.has(item.id);
+            const showSilhouette = diffConfig.silhouetteTiles && !isCollected;
+
             return (
               <motion.button
                 key={item.id}
@@ -164,17 +209,20 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
                   className="pointer-events-none absolute inset-[3.5px] rounded-[7px] border-[1.5px] border-dashed border-[#B84A27]"
                 />
 
-                {/* Crisp language-independent SVG pictogram */}
+                {/* Crisp language-independent SVG pictogram (Ink Walnut silhouette on Master until found) */}
                 <svg
                   viewBox="-31 -31 62 62"
                   className="relative z-10 h-[42px] w-[42px] overflow-visible"
+                  style={
+                    showSilhouette ? { filter: 'url(#ink-silhouette)' } : undefined
+                  }
                   aria-hidden="true"
                 >
                   <ItemArtwork id={item.id} inTray />
                 </svg>
 
-                {/* Phase 2 secret cover indicator: tiny subtle rust dot-stitch corner accent when uncollected */}
-                {item.phase === 2 && !isCollected && (
+                {/* Cover-hidden secret indicator badge */}
+                {item.coverPropId && !isCollected && (
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute right-[5px] top-[5px] z-20 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-[#2B1D14] bg-[#E8A838]"

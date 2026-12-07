@@ -1,16 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CoverPropId,
-  GameMode,
+  DIFFICULTY_META,
+  DIFFICULTY_ORDER,
+  DifficultyLevel,
   getItemsForScene,
+  getNextDifficulty,
   getOtherSceneId,
+  getProgressKey,
   HiddenItemDef,
   ItemId,
+  ProgressKey,
   SceneId,
   SCENES_MANIFEST,
 } from './data/sceneManifest';
 import { soundEngine } from './audio/soundEngine';
-import { VillageDiorama } from './components/VillageDiorama';
+import { HintTarget, VillageDiorama } from './components/VillageDiorama';
 import { WizardingDiorama } from './components/WizardingDiorama';
 import { ChecklistTray } from './components/ChecklistTray';
 import { ControlDock } from './components/ControlDock';
@@ -27,7 +32,7 @@ import {
 
 type GameState = 'TITLE' | 'PLAYING' | 'COMPLETED';
 
-interface SceneProgress {
+interface LevelProgress {
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
 }
@@ -57,19 +62,25 @@ function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
 }
 
-function createInitialProgress(): Record<SceneId, SceneProgress> {
-  return {
-    riverside: { collectedIds: new Set(), openedCovers: new Set() },
-    wizarding_room: { collectedIds: new Set(), openedCovers: new Set() },
-  };
+function createInitialProgress(): Record<ProgressKey, LevelProgress> {
+  const entries = {} as Record<ProgressKey, LevelProgress>;
+  (['riverside', 'wizarding_room'] as SceneId[]).forEach((sid) => {
+    DIFFICULTY_ORDER.forEach((diff) => {
+      entries[getProgressKey(sid, diff)] = {
+        collectedIds: new Set(),
+        openedCovers: new Set(),
+      };
+    });
+  });
+  return entries;
 }
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>('TITLE');
   const [sceneId, setSceneId] = useState<SceneId>('riverside');
-  const [mode, setMode] = useState<GameMode>('phase1');
-  const [progressByScene, setProgressByScene] =
-    useState<Record<SceneId, SceneProgress>>(createInitialProgress);
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
+  const [progressByKey, setProgressByKey] =
+    useState<Record<ProgressKey, LevelProgress>>(createInitialProgress);
 
   // Settings & accessibility state
   const [isMuted, setIsMuted] = useState(false);
@@ -85,26 +96,38 @@ export default function App() {
 
   // Visual feedback & hint state
   const [zoomDisplay, setZoomDisplay] = useState(1.0);
-  const [hintTarget, setHintTarget] = useState<{ x: number; y: number; key: number } | null>(null);
+  const [hintTarget, setHintTarget] = useState<HintTarget | null>(null);
   const [hintArc, setHintArc] = useState<HintLeafArcEffect | null>(null);
   const [sparkles, setSparkles] = useState<SparkleEffect[]>([]);
   const [flyingClones, setFlyingClones] = useState<FlyingCloneEffect[]>([]);
 
   const activeScene = SCENES_MANIFEST[sceneId];
-  const activeItems = useMemo(() => getItemsForScene(sceneId, mode), [sceneId, mode]);
-  const currentProgress = progressByScene[sceneId];
+  const diffConfig = DIFFICULTY_META[difficulty];
+  const activeItems = useMemo(
+    () => getItemsForScene(sceneId, difficulty),
+    [sceneId, difficulty]
+  );
+  const activeKey = getProgressKey(sceneId, difficulty);
+  const currentProgress = progressByKey[activeKey];
 
-  // Collected IDs scoped strictly to activeItems (keeps Phase 1 count exact even if Phase 2 items were collected)
-  const activeCollectedIds = useMemo(() => {
-    const allowed = new Set(activeItems.map((i) => i.id));
-    const scoped = new Set<ItemId>();
-    currentProgress.collectedIds.forEach((id) => {
-      if (allowed.has(id)) scoped.add(id);
-    });
-    return scoped;
-  }, [activeItems, currentProgress.collectedIds]);
-
+  const activeCollectedIds = currentProgress.collectedIds;
   const openedCovers = currentProgress.openedCovers;
+
+  // Track which of the 6 (diorama × difficulty) levels have been completed
+  const completedKeys = useMemo(() => {
+    const done = new Set<ProgressKey>();
+    (['riverside', 'wizarding_room'] as SceneId[]).forEach((sid) => {
+      DIFFICULTY_ORDER.forEach((diff) => {
+        const key = getProgressKey(sid, diff);
+        const items = getItemsForScene(sid, diff);
+        const prog = progressByKey[key];
+        if (items.length > 0 && items.every((it) => prog.collectedIds.has(it.id))) {
+          done.add(key);
+        }
+      });
+    });
+    return done;
+  }, [progressByKey]);
 
   // DOM & 60fps Camera refs (mutated in rAF to avoid React re-renders during drag/pinch)
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -257,7 +280,7 @@ export default function App() {
         const t = now * 0.00022;
         const base = SCENES_MANIFEST[sceneId].defaultFocus;
         const focusX = base.x + Math.sin(t) * 200;
-        const focusY = base.y + Math.cos(t * 0.8) * 105;
+        const focusY = base.y + Math.cos(t * 0.8) * 145;
         const cam = getCenteredCamera(focusX, focusY, 1.18);
         applyCameraTransform(cam, false);
       } else if (tweenRef.current) {
@@ -317,22 +340,16 @@ export default function App() {
       const nextCollected = new Set(currentProgress.collectedIds);
       nextCollected.add(item.id);
 
-      setProgressByScene((prev) => ({
+      setProgressByKey((prev) => ({
         ...prev,
-        [sceneId]: {
-          ...prev[sceneId],
+        [activeKey]: {
+          ...prev[activeKey],
           collectedIds: nextCollected,
         },
       }));
 
-      const activeIdSet = new Set(activeItems.map((i) => i.id));
-      let activeFoundCount = 0;
-      nextCollected.forEach((id) => {
-        if (activeIdSet.has(id)) activeFoundCount++;
-      });
-
       const total = activeItems.length;
-      soundEngine.playCollectChime(activeFoundCount / total);
+      soundEngine.playCollectChime(nextCollected.size / total);
       spawnSparkle(screenX, screenY, 'collect');
       setHintTarget(null);
 
@@ -351,8 +368,8 @@ export default function App() {
         setFlyingClones((clones) => clones.filter((c) => c.id !== cloneId));
       }, 720);
 
-      // Scene Completion Celebration!
-      if (activeFoundCount >= total) {
+      // Level Completion Celebration!
+      if (nextCollected.size >= total) {
         const focus = SCENES_MANIFEST[sceneId].defaultFocus;
         window.setTimeout(() => {
           setGameState('COMPLETED');
@@ -363,7 +380,8 @@ export default function App() {
       }
     },
     [
-      activeItems,
+      activeItems.length,
+      activeKey,
       animateCameraTo,
       currentProgress.collectedIds,
       getCenteredCamera,
@@ -372,7 +390,7 @@ export default function App() {
     ]
   );
 
-  // Accessible Screen-Space Hit Testing (guarantees >= 24px radius / 48x48px touch target)
+  // Accessible Screen-Space Hit Testing (guarantees >= 26px radius / 52x52px touch target)
   const handleStageTap = useCallback(
     (clientX: number, clientY: number) => {
       if (gameState !== 'PLAYING' || !stageRef.current) return;
@@ -407,21 +425,21 @@ export default function App() {
         return;
       }
 
-      // 2. In Phase 2, check interactive unopened cover props
-      if (mode === 'phase2') {
+      // 2. On Explorer (Medium) & Master (Hard), check interactive unopened cover props
+      if (diffConfig.usesCovers) {
         for (const cover of activeScene.coverProps) {
           if (openedCovers.has(cover.id)) continue;
           const distPx = Math.hypot((cover.x - wx) * effScale, (cover.y - wy) * effScale);
           const minHitPx = Math.max(cover.hitRadius * effScale, 32);
           if (distPx <= minHitPx) {
             lastEmptyTapRef.current = null;
-            setProgressByScene((prev) => {
-              const nextCovers = new Set(prev[sceneId].openedCovers);
+            setProgressByKey((prev) => {
+              const nextCovers = new Set(prev[activeKey].openedCovers);
               nextCovers.add(cover.id);
               return {
                 ...prev,
-                [sceneId]: {
-                  ...prev[sceneId],
+                [activeKey]: {
+                  ...prev[activeKey],
                   openedCovers: nextCovers,
                 },
               };
@@ -442,7 +460,7 @@ export default function App() {
         Math.hypot(clientX - prevTap.x, clientY - prevTap.y) < 30
       ) {
         lastEmptyTapRef.current = null;
-        const targetZoom = cam.zoom < 1.5 ? 1.9 : 1.0;
+        const targetZoom = cam.zoom < 1.55 ? 2.0 : 1.0;
         const targetCam = getCenteredCamera(wx, wy, targetZoom);
         animateCameraTo(targetCam, 360);
         soundEngine.playUiClick();
@@ -456,15 +474,15 @@ export default function App() {
     [
       activeCollectedIds,
       activeItems,
+      activeKey,
       activeScene.coverProps,
       animateCameraTo,
       collectItem,
+      diffConfig.usesCovers,
       gameState,
       getBaseScale,
       getCenteredCamera,
-      mode,
       openedCovers,
-      sceneId,
       spawnSparkle,
     ]
   );
@@ -618,7 +636,7 @@ export default function App() {
     return () => el.removeEventListener('wheel', onWheel);
   }, [applyCameraTransform, clampCamera, gameState, getBaseScale]);
 
-  // Hint Action: Pan camera to uncollected item + golden leaf/spark arc + 3 whisper ripples
+  // Tiered Hint Action: Pinpoint whisper on Cozy/Explorer; Warm Search-Zone Halo on Master
   const triggerHint = useCallback(() => {
     if (gameState !== 'PLAYING' || !stageRef.current) return;
     const nextUncollected = activeItems.find((item) => !activeCollectedIds.has(item.id));
@@ -626,8 +644,21 @@ export default function App() {
 
     soundEngine.playHintWhisper();
 
-    const targetZoom = Math.max(cameraRef.current.zoom, 1.55);
-    const destCam = getCenteredCamera(nextUncollected.x, nextUncollected.y, targetZoom);
+    const isZoneHint = diffConfig.hintStyle === 'zone';
+    // Deterministic gentle offset for Master zone hints so the item stays inside the halo without spoiling its exact pixel
+    let targetX = nextUncollected.x;
+    let targetY = nextUncollected.y;
+    if (isZoneHint) {
+      const seed = nextUncollected.id
+        .split('')
+        .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const angle = ((seed % 12) / 12) * Math.PI * 2;
+      targetX = clamp(nextUncollected.x + Math.cos(angle) * 62, 180, worldW - 180);
+      targetY = clamp(nextUncollected.y + Math.sin(angle) * 62, 180, worldH - 180);
+    }
+
+    const targetZoom = Math.max(cameraRef.current.zoom, isZoneHint ? 1.4 : 1.62);
+    const destCam = getCenteredCamera(targetX, targetY, targetZoom);
     animateCameraTo(destCam, 540);
 
     const tileEl = document.querySelector<HTMLElement>(
@@ -639,8 +670,8 @@ export default function App() {
 
     const stageRect = stageRef.current.getBoundingClientRect();
     const destEffScale = getBaseScale() * destCam.zoom;
-    const toX = stageRect.left + destCam.tx + nextUncollected.x * destEffScale;
-    const toY = stageRect.top + destCam.ty + nextUncollected.y * destEffScale;
+    const toX = stageRect.left + destCam.tx + targetX * destEffScale;
+    const toY = stageRect.top + destCam.ty + targetY * destEffScale;
 
     const arcId = effectIdRef.current++;
     setHintArc({ id: arcId, fromX, fromY, toX, toY });
@@ -649,20 +680,28 @@ export default function App() {
     }, 900);
 
     const rippleKey = effectIdRef.current++;
-    setHintTarget({ x: nextUncollected.x, y: nextUncollected.y, key: rippleKey });
+    setHintTarget({
+      x: targetX,
+      y: targetY,
+      mode: diffConfig.hintStyle,
+      key: rippleKey,
+    });
     if (hintTimeoutRef.current !== null) {
       window.clearTimeout(hintTimeoutRef.current);
     }
     hintTimeoutRef.current = window.setTimeout(() => {
       setHintTarget(null);
-    }, 4800);
+    }, isZoneHint ? 5600 : 4800);
   }, [
     activeCollectedIds,
     activeItems,
     animateCameraTo,
+    diffConfig.hintStyle,
     gameState,
     getBaseScale,
     getCenteredCamera,
+    worldH,
+    worldW,
   ]);
 
   const handleResetZoom = useCallback(() => {
@@ -683,15 +722,16 @@ export default function App() {
     });
   }, []);
 
-  const resetCurrentScene = useCallback(
-    (targetSceneId?: SceneId, targetMode?: GameMode) => {
+  const resetLevel = useCallback(
+    (targetSceneId?: SceneId, targetDifficulty?: DifficultyLevel) => {
       const nextScene = targetSceneId ?? sceneId;
-      const nextMode = targetMode ?? mode;
+      const nextDiff = targetDifficulty ?? difficulty;
+      const key = getProgressKey(nextScene, nextDiff);
       setSceneId(nextScene);
-      setMode(nextMode);
-      setProgressByScene((prev) => ({
+      setDifficulty(nextDiff);
+      setProgressByKey((prev) => ({
         ...prev,
-        [nextScene]: { collectedIds: new Set(), openedCovers: new Set() },
+        [key]: { collectedIds: new Set(), openedCovers: new Set() },
       }));
       setHintTarget(null);
       setHintArc(null);
@@ -701,10 +741,30 @@ export default function App() {
       const focus = SCENES_MANIFEST[nextScene].defaultFocus;
       animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
     },
-    [animateCameraTo, getCenteredCamera, mode, sceneId]
+    [animateCameraTo, difficulty, getCenteredCamera, sceneId]
   );
 
-  // Seamless diorama switch from Settings (preserves each diorama's found progress!)
+  const openLevelOrResetIfComplete = useCallback(
+    (nextScene: SceneId, nextDiff: DifficultyLevel) => {
+      const key = getProgressKey(nextScene, nextDiff);
+      if (completedKeys.has(key)) {
+        resetLevel(nextScene, nextDiff);
+      } else {
+        setSceneId(nextScene);
+        setDifficulty(nextDiff);
+        setHintTarget(null);
+        setHintArc(null);
+        setInspectedItem(null);
+        setSettingsOpen(false);
+        setGameState('PLAYING');
+        const focus = SCENES_MANIFEST[nextScene].defaultFocus;
+        animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
+      }
+    },
+    [animateCameraTo, completedKeys, getCenteredCamera, resetLevel]
+  );
+
+  // Seamless diorama switch from Settings (preserves each level's progress!)
   const handleSwitchSceneInSettings = useCallback(
     (nextSceneId: SceneId) => {
       soundEngine.playUiClick();
@@ -719,49 +779,40 @@ export default function App() {
     [animateCameraTo, getCenteredCamera, sceneId]
   );
 
-  // Seamless switch to the other diorama from Completion Postcard
+  // Seamless difficulty switch from Settings
+  const handleChangeDifficultyInSettings = useCallback(
+    (nextDiff: DifficultyLevel) => {
+      soundEngine.playUiClick();
+      if (nextDiff === difficulty) return;
+      const key = getProgressKey(sceneId, nextDiff);
+      if (completedKeys.has(key)) {
+        resetLevel(sceneId, nextDiff);
+      } else {
+        setDifficulty(nextDiff);
+        setHintTarget(null);
+        setHintArc(null);
+        setInspectedItem(null);
+      }
+    },
+    [completedKeys, difficulty, resetLevel, sceneId]
+  );
+
   const handleVisitOtherDiorama = useCallback(() => {
     soundEngine.playUiClick();
     const nextSceneId = getOtherSceneId(sceneId);
-    const nextItems = getItemsForScene(nextSceneId, mode);
-    const nextProgress = progressByScene[nextSceneId];
-    const alreadyComplete = nextItems.every((it) => nextProgress.collectedIds.has(it.id));
+    openLevelOrResetIfComplete(nextSceneId, difficulty);
+  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
 
-    if (alreadyComplete) {
-      resetCurrentScene(nextSceneId, mode);
-    } else {
-      setSceneId(nextSceneId);
-      setHintTarget(null);
-      setHintArc(null);
-      setInspectedItem(null);
-      setGameState('PLAYING');
-      const focus = SCENES_MANIFEST[nextSceneId].defaultFocus;
-      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
-    }
-  }, [animateCameraTo, getCenteredCamera, mode, progressByScene, resetCurrentScene, sceneId]);
-
-  const handleChangeModeInSettings = useCallback(
-    (nextMode: GameMode) => {
-      soundEngine.playUiClick();
-      if (nextMode === mode) return;
-      setMode(nextMode);
-      setHintTarget(null);
-    },
-    [mode]
-  );
+  const handleAdvanceDifficulty = useCallback(() => {
+    soundEngine.playUiClick();
+    const nextDiff = getNextDifficulty(difficulty) ?? 'easy';
+    openLevelOrResetIfComplete(sceneId, nextDiff);
+  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
 
   const handleStartGame = useCallback(() => {
     soundEngine.playUiClick();
-    const items = getItemsForScene(sceneId, mode);
-    const alreadyComplete = items.every((it) => progressByScene[sceneId].collectedIds.has(it.id));
-    if (alreadyComplete) {
-      resetCurrentScene(sceneId, mode);
-    } else {
-      setGameState('PLAYING');
-      const focus = SCENES_MANIFEST[sceneId].defaultFocus;
-      animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
-    }
-  }, [animateCameraTo, getCenteredCamera, mode, progressByScene, resetCurrentScene, sceneId]);
+    openLevelOrResetIfComplete(sceneId, difficulty);
+  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
 
   // Keyboard shortcuts during active play
   useEffect(() => {
@@ -804,6 +855,7 @@ export default function App() {
       {gameState !== 'TITLE' && (
         <ChecklistTray
           sceneId={sceneId}
+          difficulty={difficulty}
           items={activeItems}
           collectedIds={activeCollectedIds}
           reducedMotion={reducedMotion}
@@ -814,7 +866,7 @@ export default function App() {
         />
       )}
 
-      {/* Central Full-Bleed Pannable & Pinch-Zoomable 1600x1200 Diorama Stage */}
+      {/* Central Full-Bleed Pannable & Pinch-Zoomable 1792x2400 High-Res Diorama Stage */}
       <main
         ref={stageRef}
         onPointerDown={handlePointerDown}
@@ -825,7 +877,7 @@ export default function App() {
           sceneId === 'riverside' ? 'bg-[#E9C78A]' : 'bg-[#774829]'
         }`}
         style={{ touchAction: 'none' }}
-        aria-label={`${activeScene.title} interactive diorama`}
+        aria-label={`${activeScene.title} — Level ${diffConfig.roman} ${diffConfig.label} diorama`}
       >
         <div
           ref={worldLayerRef}
@@ -838,7 +890,7 @@ export default function App() {
         >
           {sceneId === 'riverside' ? (
             <VillageDiorama
-              mode={mode}
+              difficulty={difficulty}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
@@ -847,7 +899,7 @@ export default function App() {
             />
           ) : (
             <WizardingDiorama
-              mode={mode}
+              difficulty={difficulty}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
@@ -878,16 +930,17 @@ export default function App() {
       {gameState === 'TITLE' && (
         <TitleScreen
           sceneId={sceneId}
-          mode={mode}
+          difficulty={difficulty}
+          completedKeys={completedKeys}
           onSelectScene={(nextScene) => {
             soundEngine.playUiClick();
             setSceneId(nextScene);
             const focus = SCENES_MANIFEST[nextScene].defaultFocus;
             applyCameraTransform(getCenteredCamera(focus.x, focus.y, 1.15), false);
           }}
-          onSelectMode={(m) => {
+          onSelectDifficulty={(nextDiff) => {
             soundEngine.playUiClick();
-            setMode(m);
+            setDifficulty(nextDiff);
           }}
           onStart={handleStartGame}
         />
@@ -896,6 +949,7 @@ export default function App() {
       {/* Floating Loupe Inspection Card (Long-press >= 500ms on checklist tile) */}
       <LoupeModal
         sceneId={sceneId}
+        difficulty={difficulty}
         item={inspectedItem}
         isCollected={inspectedItem ? activeCollectedIds.has(inspectedItem.id) : false}
         onClose={() => {
@@ -904,11 +958,12 @@ export default function App() {
         }}
       />
 
-      {/* Scene, Mode & Accessibility Settings Modal */}
+      {/* Scene, Difficulty & Accessibility Settings Modal */}
       <SettingsModal
         isOpen={settingsOpen}
         sceneId={sceneId}
-        mode={mode}
+        difficulty={difficulty}
+        completedKeys={completedKeys}
         highContrastAssist={highContrastAssist}
         reducedMotion={reducedMotion}
         onClose={() => {
@@ -916,7 +971,7 @@ export default function App() {
           setSettingsOpen(false);
         }}
         onChangeScene={handleSwitchSceneInSettings}
-        onChangeMode={handleChangeModeInSettings}
+        onChangeDifficulty={handleChangeDifficultyInSettings}
         onToggleHighContrast={() => {
           soundEngine.playUiClick();
           setHighContrastAssist((v) => !v);
@@ -927,7 +982,7 @@ export default function App() {
         }}
         onRestart={() => {
           soundEngine.playUiClick();
-          resetCurrentScene(sceneId, mode);
+          resetLevel(sceneId, difficulty);
         }}
         onReturnTitle={() => {
           soundEngine.playUiClick();
@@ -940,24 +995,14 @@ export default function App() {
       {gameState === 'COMPLETED' && (
         <CompletionPostcard
           sceneId={sceneId}
-          mode={mode}
+          difficulty={difficulty}
           totalFound={activeItems.length}
           reducedMotion={reducedMotion}
           onReplay={() => {
             soundEngine.playUiClick();
-            resetCurrentScene(sceneId, mode);
+            resetLevel(sceneId, difficulty);
           }}
-          onTryOtherMode={() => {
-            soundEngine.playUiClick();
-            const nextMode: GameMode = mode === 'phase1' ? 'phase2' : 'phase1';
-            if (nextMode === 'phase2') {
-              // Seamless upgrade from completed Phase 1 -> keep Phase 1 found items & hunt the +3 secrets!
-              setMode('phase2');
-              setGameState('PLAYING');
-            } else {
-              resetCurrentScene(sceneId, 'phase1');
-            }
-          }}
+          onNextDifficulty={handleAdvanceDifficulty}
           onTryOtherScene={handleVisitOtherDiorama}
         />
       )}

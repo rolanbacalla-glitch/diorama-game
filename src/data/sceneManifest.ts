@@ -1,8 +1,59 @@
 export type SceneId = 'riverside' | 'wizarding_room';
-export type GameMode = 'phase1' | 'phase2';
+export type DifficultyLevel = 'easy' | 'medium' | 'hard';
+export type ProgressKey = `${SceneId}:${DifficultyLevel}`;
+
+export interface DifficultyConfig {
+  id: DifficultyLevel;
+  levelNumber: 1 | 2 | 3;
+  roman: 'I' | 'II' | 'III';
+  label: string;
+  shortSubtitle: string;
+  description: string;
+  usesCovers: boolean;
+  silhouetteTiles: boolean;
+  hintStyle: 'pinpoint' | 'zone';
+}
+
+export const DIFFICULTY_ORDER: DifficultyLevel[] = ['easy', 'medium', 'hard'];
+
+export const DIFFICULTY_META: Record<DifficultyLevel, DifficultyConfig> = {
+  easy: {
+    id: 'easy',
+    levelNumber: 1,
+    roman: 'I',
+    label: 'Cozy',
+    shortSubtitle: '8 Items',
+    description: '8 focal treasures in plain sight · Full-color tiles · Pinpoint hints',
+    usesCovers: false,
+    silhouetteTiles: false,
+    hintStyle: 'pinpoint',
+  },
+  medium: {
+    id: 'medium',
+    levelNumber: 2,
+    roman: 'II',
+    label: 'Explorer',
+    shortSubtitle: '12 · Covers',
+    description: '12 treasures incl. 3 interactive covers · Full-color tiles · Pinpoint hints',
+    usesCovers: true,
+    silhouetteTiles: false,
+    hintStyle: 'pinpoint',
+  },
+  hard: {
+    id: 'hard',
+    levelNumber: 3,
+    roman: 'III',
+    label: 'Master',
+    shortSubtitle: '15 · Ink',
+    description: 'All 15 treasures · Ink silhouette tiles · Warm search-zone hints',
+    usesCovers: true,
+    silhouetteTiles: true,
+    hintStyle: 'zone',
+  },
+};
 
 export type ItemId =
-  // Autumn Riverside — V3 Catalogue (12 Phase 1 + 3 Phase 2)
+  // Autumn Riverside — 15-Item Tiered Catalogue
   | 'acorn-sign'
   | 'rowing-oar'
   | 'pumpkin-boat'
@@ -18,7 +69,7 @@ export type ItemId =
   | 'golden-acorn'
   | 'pocket-compass'
   | 'rubber-duckling'
-  // Wizarding Common Room & Apothecary — V3 Catalogue (12 Phase 1 + 3 Phase 2)
+  // Wizarding Common Room & Apothecary — 15-Item Tiered Catalogue
   | 'wiz-compass'
   | 'teal-potion-vial'
   | 'feather-quill'
@@ -36,11 +87,11 @@ export type ItemId =
   | 'glow-vial';
 
 export type CoverPropId =
-  // Autumn Riverside V3 Cover Props
+  // Autumn Riverside Interactive Cover Props
   | 'cover-leaf-heap'
   | 'cover-market-crate'
   | 'cover-boat-stern'
-  // Wizarding Common Room V3 Cover Props
+  // Wizarding Common Room Interactive Cover Props
   | 'cover-trunk-lid'
   | 'cover-herb-bundle'
   | 'cover-spellbook-stack';
@@ -56,7 +107,8 @@ export interface HiddenItemDef {
   scale: number;
   rotation: number;
   hitRadius: number;
-  phase: 1 | 2;
+  /** 1 = Easy (8 items), 2 = Medium (+4 items incl. 3 cover secrets), 3 = Hard (+3 subtle items = 15 total) */
+  tier: 1 | 2 | 3;
   coverPropId?: CoverPropId;
   /** True when the object is already painted directly inside the high-res diorama illustration */
   embeddedInArtwork?: boolean;
@@ -106,7 +158,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1280 },
     items: [
-      // Phase 1: 12 Direct-Tap Landmarks painted directly into the 1792x2400 Autumn Riverside artwork
+      // Tier 1 (Easy — 8 focal treasures in plain sight)
       {
         id: 'acorn-sign',
         name: 'Acorn Sign Emblem',
@@ -116,7 +168,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 56,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'courtyard',
       },
@@ -129,7 +181,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 72,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'water',
       },
@@ -142,7 +194,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 105,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'water',
       },
@@ -155,22 +207,9 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 64,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'midground',
-      },
-      {
-        id: 'cyclist-basket',
-        name: 'Cyclist Basket',
-        clue: 'A woven wicker basket mounted behind the seat of the towpath bicycle.',
-        x: 1394,
-        y: 1519,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 56,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'foreground',
       },
       {
         id: 'toadstool-cluster',
@@ -181,7 +220,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 84,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'foreground',
       },
@@ -194,20 +233,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 60,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'midground',
-      },
-      {
-        id: 'jetty-post',
-        name: 'Jetty Post',
-        clue: 'A sturdy weathered timber dock post beside the friends on the upper jetty.',
-        x: 391,
-        y: 1382,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 58,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'midground',
       },
@@ -220,7 +246,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 56,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'courtyard',
       },
@@ -233,38 +259,25 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1,
         rotation: 0,
         hitRadius: 76,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'midground',
-      },
-      {
-        id: 'chimney-smoke',
-        name: 'Chimney Smoke Puff',
-        clue: 'A gentle curling puff of woodsmoke rising from a half-timbered cottage chimney.',
-        x: 315,
-        y: 336,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 70,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'midground',
-      },
-      {
-        id: 'stepping-stone',
-        name: 'Stepping Stone',
-        clue: 'A smooth rounded river stone nestled along the grassy shoreline edge.',
-        x: 552,
-        y: 1579,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 58,
-        phase: 1,
+        tier: 1,
         embeddedInArtwork: true,
         layer: 'midground',
       },
 
-      // Phase 2: +3 Interactive Cover Prop Secrets
+      // Tier 2 (Medium — +4 items: 1 weathered landmark + 3 interactive cover secrets)
+      {
+        id: 'jetty-post',
+        name: 'Jetty Post',
+        clue: 'A sturdy weathered timber dock post beside the friends on the upper jetty.',
+        x: 391,
+        y: 1382,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 58,
+        tier: 2,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
       {
         id: 'golden-acorn',
         name: 'Golden Acorn Charm',
@@ -274,7 +287,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.38,
         rotation: -6,
         hitRadius: 56,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-leaf-heap',
         layer: 'under-cover',
       },
@@ -287,7 +300,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.32,
         rotation: 6,
         hitRadius: 56,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-market-crate',
         layer: 'under-cover',
       },
@@ -300,9 +313,50 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.35,
         rotation: -5,
         hitRadius: 56,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-boat-stern',
         layer: 'under-cover',
+      },
+
+      // Tier 3 (Hard — +3 subtle blended landmarks = 15 total + ink silhouettes)
+      {
+        id: 'cyclist-basket',
+        name: 'Cyclist Basket',
+        clue: 'A woven wicker basket mounted behind the seat of the towpath bicycle.',
+        x: 1394,
+        y: 1519,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 56,
+        tier: 3,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'chimney-smoke',
+        name: 'Chimney Smoke Puff',
+        clue: 'A gentle curling puff of woodsmoke rising from a half-timbered cottage chimney.',
+        x: 315,
+        y: 336,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 70,
+        tier: 3,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'stepping-stone',
+        name: 'Stepping Stone',
+        clue: 'A smooth rounded river stone nestled along the grassy shoreline edge.',
+        x: 552,
+        y: 1579,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 58,
+        tier: 3,
+        embeddedInArtwork: true,
+        layer: 'midground',
       },
     ],
     coverProps: [
@@ -356,18 +410,32 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1320 },
     items: [
-      // Phase 1: 12 Direct-Tap Items mapped precisely to the 1792x2400 Wizarding Common Room artwork
+      // Tier 1 (Easy — 8 focal treasures in plain sight)
       {
-        id: 'wiz-compass',
-        name: 'Brass Pocket Compass',
-        clue: 'A gleaming brass pocket compass resting on the wooden side table near the reading bear.',
-        x: 928,
-        y: 1626,
-        scale: 1.14,
-        rotation: -6,
-        hitRadius: 56,
-        phase: 1,
-        layer: 'courtyard',
+        id: 'cat-figurine',
+        name: 'Curled Familiar Cat',
+        clue: 'A sleepy ginger familiar cat curled peacefully on the warm hearth rug.',
+        x: 516,
+        y: 1790,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 72,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'mini-lantern',
+        name: 'Warm Brass Lantern',
+        clue: 'A warm candlelit brass lantern hanging beside the wooden staircase post.',
+        x: 1355,
+        y: 1109,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 62,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
       },
       {
         id: 'teal-potion-vial',
@@ -378,7 +446,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.22,
         rotation: 3,
         hitRadius: 56,
-        phase: 1,
+        tier: 1,
         layer: 'midground',
       },
       {
@@ -390,7 +458,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.24,
         rotation: -5,
         hitRadius: 58,
-        phase: 1,
+        tier: 1,
         layer: 'courtyard',
       },
       {
@@ -402,7 +470,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.18,
         rotation: 0,
         hitRadius: 56,
-        phase: 1,
+        tier: 1,
         layer: 'midground',
       },
       {
@@ -414,31 +482,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.22,
         rotation: 12,
         hitRadius: 58,
-        phase: 1,
-        layer: 'courtyard',
-      },
-      {
-        id: 'brass-key',
-        name: 'Antique Brass Key',
-        clue: 'An ornate antique skeleton key resting on the floorboards beside the wooden trunk.',
-        x: 738,
-        y: 2196,
-        scale: 1.18,
-        rotation: 22,
-        hitRadius: 56,
-        phase: 1,
-        layer: 'foreground',
-      },
-      {
-        id: 'crescent-charm',
-        name: 'Crescent Moon Charm',
-        clue: 'A small golden crescent pendant gleaming on the candlelit study desk.',
-        x: 1358,
-        y: 1910,
-        scale: 1.14,
-        rotation: 8,
-        hitRadius: 54,
-        phase: 1,
+        tier: 1,
         layer: 'courtyard',
       },
       {
@@ -450,7 +494,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.22,
         rotation: 0,
         hitRadius: 58,
-        phase: 1,
+        tier: 1,
         layer: 'courtyard',
       },
       {
@@ -462,49 +506,23 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.24,
         rotation: -8,
         hitRadius: 58,
-        phase: 1,
+        tier: 1,
         layer: 'midground',
-      },
-      {
-        id: 'mini-lantern',
-        name: 'Warm Brass Lantern',
-        clue: 'A warm candlelit brass lantern hanging beside the wooden staircase post.',
-        x: 1355,
-        y: 1109,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 62,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'midground',
-      },
-      {
-        id: 'monocle-eyeglass',
-        name: 'Round Eyeglass / Monocle',
-        clue: 'A brass-rimmed reading monocle resting atop parchment on the study table.',
-        x: 1174,
-        y: 1780,
-        scale: 1.12,
-        rotation: 10,
-        hitRadius: 54,
-        phase: 1,
-        layer: 'courtyard',
-      },
-      {
-        id: 'cat-figurine',
-        name: 'Curled Familiar Cat',
-        clue: 'A sleepy ginger familiar cat curled peacefully on the warm hearth rug.',
-        x: 516,
-        y: 1790,
-        scale: 1,
-        rotation: 0,
-        hitRadius: 72,
-        phase: 1,
-        embeddedInArtwork: true,
-        layer: 'foreground',
       },
 
-      // Phase 2: +3 Interactive Cover Prop Secrets
+      // Tier 2 (Medium — +4 items: 1 tucked keepsake + 3 interactive cover secrets)
+      {
+        id: 'wiz-compass',
+        name: 'Brass Pocket Compass',
+        clue: 'A gleaming brass pocket compass resting on the wooden side table near the reading bear.',
+        x: 928,
+        y: 1626,
+        scale: 1.14,
+        rotation: -6,
+        hitRadius: 56,
+        tier: 2,
+        layer: 'courtyard',
+      },
       {
         id: 'starlight-crystal',
         name: 'Starlight Crystal',
@@ -514,7 +532,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.38,
         rotation: -4,
         hitRadius: 58,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-trunk-lid',
         layer: 'under-cover',
       },
@@ -527,7 +545,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.32,
         rotation: 6,
         hitRadius: 58,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-herb-bundle',
         layer: 'under-cover',
       },
@@ -540,9 +558,47 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         scale: 1.36,
         rotation: -5,
         hitRadius: 58,
-        phase: 2,
+        tier: 2,
         coverPropId: 'cover-spellbook-stack',
         layer: 'under-cover',
+      },
+
+      // Tier 3 (Hard — +3 small delicate keepsakes = 15 total + ink silhouettes)
+      {
+        id: 'brass-key',
+        name: 'Antique Brass Key',
+        clue: 'An ornate antique skeleton key resting on the floorboards beside the wooden trunk.',
+        x: 738,
+        y: 2196,
+        scale: 1.18,
+        rotation: 22,
+        hitRadius: 56,
+        tier: 3,
+        layer: 'foreground',
+      },
+      {
+        id: 'crescent-charm',
+        name: 'Crescent Moon Charm',
+        clue: 'A small golden crescent pendant gleaming on the candlelit study desk.',
+        x: 1358,
+        y: 1910,
+        scale: 1.14,
+        rotation: 8,
+        hitRadius: 54,
+        tier: 3,
+        layer: 'courtyard',
+      },
+      {
+        id: 'monocle-eyeglass',
+        name: 'Round Eyeglass / Monocle',
+        clue: 'A brass-rimmed reading monocle resting atop parchment on the study table.',
+        x: 1174,
+        y: 1780,
+        scale: 1.12,
+        rotation: 10,
+        hitRadius: 54,
+        tier: 3,
+        layer: 'courtyard',
       },
     ],
     coverProps: [
@@ -583,11 +639,22 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
   },
 };
 
-export function getItemsForScene(sceneId: SceneId, mode: GameMode): HiddenItemDef[] {
-  const scene = SCENES_MANIFEST[sceneId];
-  return mode === 'phase2'
-    ? scene.items
-    : scene.items.filter((item) => item.phase === 1);
+export function getItemsForScene(
+  sceneId: SceneId,
+  difficulty: DifficultyLevel
+): HiddenItemDef[] {
+  const maxTier = DIFFICULTY_META[difficulty].levelNumber;
+  return SCENES_MANIFEST[sceneId].items.filter((item) => item.tier <= maxTier);
+}
+
+export function getProgressKey(sceneId: SceneId, difficulty: DifficultyLevel): ProgressKey {
+  return `${sceneId}:${difficulty}`;
+}
+
+export function getNextDifficulty(difficulty: DifficultyLevel): DifficultyLevel | null {
+  if (difficulty === 'easy') return 'medium';
+  if (difficulty === 'medium') return 'hard';
+  return null;
 }
 
 export function getOtherSceneId(sceneId: SceneId): SceneId {

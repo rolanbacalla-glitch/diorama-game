@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   CoverPropId,
-  GameMode,
+  DIFFICULTY_META,
+  DifficultyLevel,
+  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
@@ -14,17 +16,24 @@ const AMBER = '#D96B27';
 const OCHRE = '#E8A838';
 const RUST = '#B84A27';
 
+export interface HintTarget {
+  x: number;
+  y: number;
+  mode: 'pinpoint' | 'zone';
+  key: number;
+}
+
 interface VillageDioramaProps {
-  mode: GameMode;
+  difficulty: DifficultyLevel;
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
-  hintTarget: { x: number; y: number; key: number } | null;
+  hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const VillageDiorama: React.FC<VillageDioramaProps> = ({
-  mode,
+  difficulty,
   collectedIds,
   openedCovers,
   highContrastAssist,
@@ -32,10 +41,8 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.riverside;
-  const activeItems =
-    mode === 'phase2'
-      ? scene.items
-      : scene.items.filter((it) => it.phase === 1);
+  const diffConfig = DIFFICULTY_META[difficulty];
+  const activeItems = getItemsForScene('riverside', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -53,7 +60,6 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
         data-item-id={item.id}
         className="cursor-pointer"
       >
-        {/* High-Contrast Assist subtle parchment luminance halo */}
         {highContrastAssist && (
           <g className="anim-assist-halo" pointerEvents="none">
             <circle cx="0" cy="0" r={haloRadius} fill={CREAM} opacity="0.46" />
@@ -69,7 +75,6 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
           </g>
         )}
 
-        {/* Only render SVG overlay artwork for non-embedded secret items; embedded landmarks live directly in the high-res illustration */}
         {!item.embeddedInArtwork && (
           <g transform={`rotate(${item.rotation}) scale(${item.scale})`}>
             <ItemArtwork id={item.id} />
@@ -88,11 +93,15 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
       shapeRendering="geometricPrecision"
     >
       <defs>
-        {/* Golden hour completion sunbeam */}
         <radialGradient id="goldenHourWash" cx="50%" cy="28%" r="72%">
           <stop offset="0%" stopColor="#FFE69A" stopOpacity="0.42" />
           <stop offset="55%" stopColor={OCHRE} stopOpacity="0.2" />
           <stop offset="100%" stopColor={AMBER} stopOpacity="0.06" />
+        </radialGradient>
+        <radialGradient id="zoneHintGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.34" />
+          <stop offset="70%" stopColor={OCHRE} stopOpacity="0.16" />
+          <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -122,18 +131,18 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
         <path className="anim-ripple" d="M1260,2190 Q1320,2182 1380,2190" style={{ animationDelay: '1.8s' }} />
       </g>
 
-      {/* ==================== 3. HIDDEN ITEM ASSIST OVERLAYS & PHASE 2 INTERACTIVE COVERS ==================== */}
+      {/* ==================== 3. HIDDEN ITEM ASSIST OVERLAYS & INTERACTIVE COVERS ==================== */}
       <g id="hidden-items-layer">
         {activeItems
           .filter((item) => item.layer !== 'under-cover')
           .map(renderHiddenItem)}
       </g>
 
-      {mode === 'phase2' && (
-        <g id="phase2-cover-props-layer">
+      {diffConfig.usesCovers && (
+        <g id="interactive-cover-props-layer">
           {scene.coverProps.map((cover) => {
             const isOpened = openedCovers.has(cover.id);
-            const revealedItem = scene.items.find((it) => it.id === cover.revealsItemId);
+            const revealedItem = activeItems.find((it) => it.id === cover.revealsItemId);
             const isItemCollected = collectedIds.has(cover.revealsItemId);
 
             return (
@@ -189,43 +198,71 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
         ))}
       </g>
 
-      {/* ==================== 5. HINT WHISPER RIPPLES (3 CONCENTRIC #E8A838 RINGS) ==================== */}
+      {/* ==================== 5. TIERED HINT WHISPER (PINPOINT OR MASTER SEARCH ZONE) ==================== */}
       {hintTarget && (
         <g
           key={hintTarget.key}
           transform={`translate(${hintTarget.x}, ${hintTarget.y})`}
           pointerEvents="none"
         >
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={OCHRE}
-            strokeWidth="6"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0s' }}
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={CREAM}
-            strokeWidth="4.8"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0.45s' }}
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={OCHRE}
-            strokeWidth="5.4"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0.9s' }}
-          />
+          {hintTarget.mode === 'zone' ? (
+            <>
+              <circle cx="0" cy="0" r="175" fill="url(#zoneHintGlow)" />
+              <circle
+                cx="0"
+                cy="0"
+                r="175"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="5.5"
+                strokeDasharray="18 12"
+                className="anim-assist-halo"
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="130"
+                fill="none"
+                stroke={CREAM}
+                strokeWidth="4.5"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0s' }}
+              />
+            </>
+          ) : (
+            <>
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="6"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0s' }}
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={CREAM}
+                strokeWidth="4.8"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0.45s' }}
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="5.4"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0.9s' }}
+              />
+            </>
+          )}
         </g>
       )}
 

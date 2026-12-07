@@ -1,10 +1,15 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  GameMode,
+  DIFFICULTY_META,
+  DIFFICULTY_ORDER,
+  DifficultyLevel,
+  getNextDifficulty,
   getOtherSceneId,
+  getProgressKey,
   HiddenItemDef,
   ItemId,
+  ProgressKey,
   SceneId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
@@ -15,19 +20,23 @@ import { ItemArtwork } from './ItemArtwork';
  * ============================================================================ */
 interface TitleScreenProps {
   sceneId: SceneId;
-  mode: GameMode;
+  difficulty: DifficultyLevel;
+  completedKeys: Set<ProgressKey>;
   onSelectScene: (sceneId: SceneId) => void;
-  onSelectMode: (mode: GameMode) => void;
+  onSelectDifficulty: (difficulty: DifficultyLevel) => void;
   onStart: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   sceneId,
-  mode,
+  difficulty,
+  completedKeys,
   onSelectScene,
-  onSelectMode,
+  onSelectDifficulty,
   onStart,
 }) => {
+  const activeDiff = DIFFICULTY_META[difficulty];
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -40,15 +49,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [onStart]);
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col items-center justify-between px-5 py-7 sm:py-9 pointer-events-none">
-      {/* Gentle top parchment vignette for crisp legibility */}
+    <div className="fixed inset-0 z-30 flex flex-col items-center justify-between px-4 py-6 sm:py-8 pointer-events-none">
+      {/* Gentle top/bottom vignettes for crisp legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[50%] bg-gradient-to-b from-[#FDF6EC]/95 via-[#FDF6EC]/62 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-[#FDF6EC]/95 via-[#FDF6EC]/62 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#2B1D14]/48 via-[#2B1D14]/15 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#2B1D14]/52 via-[#2B1D14]/18 to-transparent"
       />
 
       {/* Bespoke Inline SVG Title Lockup */}
@@ -60,7 +69,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       >
         <svg
           viewBox="0 0 360 128"
-          className="w-[292px] sm:w-[356px] drop-shadow-[0_3px_0_rgba(253,246,236,0.9)]"
+          className="w-[288px] sm:w-[356px] drop-shadow-[0_3px_0_rgba(253,246,236,0.9)]"
           role="img"
           aria-label="Autumn Haven: Hidden Tales"
         >
@@ -115,12 +124,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </svg>
       </motion.div>
 
-      {/* Bottom Interactive Start Card — Scene Selector + Mode Selector + Start CTA */}
+      {/* Bottom Interactive Start Card — Scene Selector + 3-Level Difficulty Picker + Start CTA */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto relative z-10 w-full max-w-[366px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
+        className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
           {/* Diorama Switcher */}
@@ -129,69 +138,92 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             aria-label="Choose diorama scene"
             className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={sceneId === 'riverside'}
-              onClick={() => onSelectScene('riverside')}
-              className={`rounded-[9px] px-2 py-2 text-center transition-colors whitespace-nowrap ${
-                sceneId === 'riverside'
-                  ? 'border-[1.5px] border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
-                  : 'text-[#2B1D14]/75 font-semibold hover:text-[#2B1D14]'
-              }`}
-            >
-              <span className="block text-[12.5px] leading-tight">Autumn Riverside</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={sceneId === 'wizarding_room'}
-              onClick={() => onSelectScene('wizarding_room')}
-              className={`rounded-[9px] px-2 py-2 text-center transition-colors whitespace-nowrap ${
-                sceneId === 'wizarding_room'
-                  ? 'border-[1.5px] border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
-                  : 'text-[#2B1D14]/75 font-semibold hover:text-[#2B1D14]'
-              }`}
-            >
-              <span className="block text-[12.5px] leading-tight">Wizarding Room</span>
-            </button>
+            {(['riverside', 'wizarding_room'] as SceneId[]).map((sid) => {
+              const isSelected = sceneId === sid;
+              const completedCount = DIFFICULTY_ORDER.filter((d) =>
+                completedKeys.has(getProgressKey(sid, d))
+              ).length;
+              return (
+                <button
+                  key={sid}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onSelectScene(sid)}
+                  className={`rounded-[9px] px-2 py-2 text-center transition-colors whitespace-nowrap ${
+                    isSelected
+                      ? 'border-[1.5px] border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
+                      : 'text-[#2B1D14]/75 font-semibold hover:text-[#2B1D14]'
+                  }`}
+                >
+                  <span className="block text-[12.5px] leading-tight">
+                    {sid === 'riverside' ? 'Autumn Riverside' : 'Wizarding Room'}
+                  </span>
+                  {completedCount > 0 && (
+                    <span className="mt-0.5 block tabular-nums text-[10px] font-bold text-[#3E7B8C]">
+                      {completedCount}/3 levels cleared
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Mode Segmented Selector */}
+          {/* 3-Level Difficulty Segmented Picker */}
           <div
             role="radiogroup"
-            aria-label="Choose game mode"
-            className="mb-3 grid grid-cols-2 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
+            aria-label="Choose difficulty level"
+            className="mb-2 grid grid-cols-3 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode === 'phase1'}
-              onClick={() => onSelectMode('phase1')}
-              className={`rounded-[9px] px-2 py-1.5 text-center transition-colors whitespace-nowrap ${
-                mode === 'phase1'
-                  ? 'border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] font-bold shadow-[0_1.5px_0_#2B1D14]'
-                  : 'text-[#2B1D14]/70 font-semibold hover:text-[#2B1D14]'
-              }`}
-            >
-              <span className="block text-[12.5px] leading-tight">Classic Cozy</span>
-              <span className="tabular-nums text-[11px] opacity-75">12 Items</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode === 'phase2'}
-              onClick={() => onSelectMode('phase2')}
-              className={`rounded-[9px] px-2 py-1.5 text-center transition-colors whitespace-nowrap ${
-                mode === 'phase2'
-                  ? 'border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] font-bold shadow-[0_1.5px_0_#2B1D14]'
-                  : 'text-[#2B1D14]/70 font-semibold hover:text-[#2B1D14]'
-              }`}
-            >
-              <span className="block text-[12.5px] leading-tight">Living Diorama</span>
-              <span className="tabular-nums text-[11px] opacity-75">15 Items · +3 Covers</span>
-            </button>
+            {DIFFICULTY_ORDER.map((diffId) => {
+              const cfg = DIFFICULTY_META[diffId];
+              const isSelected = difficulty === diffId;
+              const isCleared = completedKeys.has(getProgressKey(sceneId, diffId));
+              return (
+                <button
+                  key={diffId}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => onSelectDifficulty(diffId)}
+                  className={`relative rounded-[9px] px-1.5 py-1.5 text-center transition-colors ${
+                    isSelected
+                      ? 'border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
+                      : 'text-[#2B1D14]/72 font-semibold hover:text-[#2B1D14]'
+                  }`}
+                >
+                  {isCleared && (
+                    <span
+                      aria-label="Completed"
+                      className="absolute right-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#3E7B8C]"
+                    >
+                      <svg viewBox="0 0 12 12" className="h-2.5 w-2.5">
+                        <path
+                          d="M2.5,6.2 L5,8.7 L9.5,3.5"
+                          fill="none"
+                          stroke="#FDF6EC"
+                          strokeWidth="1.9"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  )}
+                  <span className="block text-[12px] leading-tight">
+                    {cfg.roman} · {cfg.label}
+                  </span>
+                  <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-75">
+                    {cfg.shortSubtitle}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+
+          {/* Selected difficulty mechanics summary */}
+          <p className="mb-3 text-center text-[11.5px] font-semibold leading-snug text-[#2B1D14]/78">
+            {activeDiff.description}
+          </p>
 
           {/* Primary Start CTA */}
           <button
@@ -199,12 +231,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             onClick={onStart}
             className="w-full rounded-[14px] border-2 border-[#2B1D14] bg-[#D96B27] px-5 py-3 text-[16px] font-extrabold text-[#FDF6EC] shadow-[0_3px_0_#2B1D14] transition-transform duration-150 hover:bg-[#C65B1C] active:translate-y-[1.5px] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8A838]"
           >
-            Start Search
+            Start Level {activeDiff.roman} · {activeDiff.label}
           </button>
 
           {/* Single flat control-hint line */}
-          <p className="mt-2.5 text-center text-[12px] font-semibold text-[#2B1D14]/72">
-            Drag to pan · Pinch or scroll to zoom · Tap hidden items
+          <p className="mt-2 text-center text-[11.5px] font-semibold text-[#2B1D14]/68">
+            Drag to pan · Pinch or scroll to zoom · Hold any tile for a clue
           </p>
         </div>
       </motion.div>
@@ -217,6 +249,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
  * ============================================================================ */
 interface LoupeModalProps {
   sceneId: SceneId;
+  difficulty: DifficultyLevel;
   item: HiddenItemDef | null;
   isCollected: boolean;
   onClose: () => void;
@@ -224,79 +257,91 @@ interface LoupeModalProps {
 
 export const LoupeModal: React.FC<LoupeModalProps> = ({
   sceneId,
+  difficulty,
   item,
   isCollected,
   onClose,
-}) => (
-  <AnimatePresence>
-    {item && (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.16 }}
-        onClick={onClose}
-        className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/40 px-5 backdrop-blur-[2px]"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Inspecting ${item.name}`}
-      >
+}) => {
+  const showSilhouette = DIFFICULTY_META[difficulty].silhouetteTiles && !isCollected;
+
+  return (
+    <AnimatePresence>
+      {item && (
         <motion.div
-          initial={{ scale: 0.88, opacity: 0, y: 10 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 8 }}
-          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-[300px] rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 text-center shadow-[0_14px_34px_rgba(43,29,20,0.32),0_3px_0_#2B1D14]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={onClose}
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/40 px-5 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Inspecting ${item.name}`}
         >
-          <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
-            <svg viewBox="-31 -31 62 62" className="h-[94px] w-[94px] overflow-visible">
-              <ItemArtwork id={item.id} inTray />
-            </svg>
-          </div>
-
-          <h2 className="font-storybook text-[20px] font-bold text-[#2B1D14]">
-            {item.name}
-          </h2>
-          <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-[#2B1D14]/80">
-            {item.clue}
-          </p>
-
-          <p className="mt-2.5 text-[12px] font-bold text-[#3E7B8C]">
-            {isCollected
-              ? 'Already tucked safely in your collection'
-              : item.phase === 2
-              ? 'Living Diorama Secret · Tap its cover first'
-              : sceneId === 'riverside'
-              ? 'Hidden somewhere along the riverside'
-              : 'Hidden inside the common room & apothecary'}
-          </p>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-4 w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-4 py-2 text-[14px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform active:translate-y-[1px]"
+          <motion.div
+            initial={{ scale: 0.88, opacity: 0, y: 10 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.9, opacity: 0, y: 8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[304px] rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 text-center shadow-[0_14px_34px_rgba(43,29,20,0.32),0_3px_0_#2B1D14]"
           >
-            Close Loupe
-          </button>
+            <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
+              <svg
+                viewBox="-31 -31 62 62"
+                className="h-[94px] w-[94px] overflow-visible"
+                style={showSilhouette ? { filter: 'url(#ink-silhouette)' } : undefined}
+              >
+                <ItemArtwork id={item.id} inTray />
+              </svg>
+            </div>
+
+            <h2 className="font-storybook text-[20px] font-bold text-[#2B1D14]">
+              {item.name}
+            </h2>
+            <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-[#2B1D14]/80">
+              {item.clue}
+            </p>
+
+            <p className="mt-2.5 text-[12px] font-bold text-[#3E7B8C]">
+              {isCollected
+                ? 'Already tucked safely in your collection'
+                : item.coverPropId
+                ? 'Interactive Secret · Tap its cover to uncover'
+                : showSilhouette
+                ? 'Master Silhouette · Match its shape in the scene'
+                : sceneId === 'riverside'
+                ? 'Hidden somewhere along the riverside'
+                : 'Hidden inside the common room & apothecary'}
+            </p>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-4 w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-4 py-2 text-[14px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform active:translate-y-[1px]"
+            >
+              Close Loupe
+            </button>
+          </motion.div>
         </motion.div>
-      </motion.div>
-    )}
-  </AnimatePresence>
-);
+      )}
+    </AnimatePresence>
+  );
+};
 
 /* ============================================================================
- * 3. SCENE, MODE & ACCESSIBILITY SETTINGS MODAL
+ * 3. SCENE, DIFFICULTY & ACCESSIBILITY SETTINGS MODAL
  * ============================================================================ */
 interface SettingsModalProps {
   isOpen: boolean;
   sceneId: SceneId;
-  mode: GameMode;
+  difficulty: DifficultyLevel;
+  completedKeys: Set<ProgressKey>;
   highContrastAssist: boolean;
   reducedMotion: boolean;
   onClose: () => void;
   onChangeScene: (sceneId: SceneId) => void;
-  onChangeMode: (mode: GameMode) => void;
+  onChangeDifficulty: (difficulty: DifficultyLevel) => void;
   onToggleHighContrast: () => void;
   onToggleReducedMotion: () => void;
   onRestart: () => void;
@@ -306,12 +351,13 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   sceneId,
-  mode,
+  difficulty,
+  completedKeys,
   highContrastAssist,
   reducedMotion,
   onClose,
   onChangeScene,
-  onChangeMode,
+  onChangeDifficulty,
   onToggleHighContrast,
   onToggleReducedMotion,
   onRestart,
@@ -336,11 +382,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           exit={{ scale: 0.94, opacity: 0, y: 8 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[90dvh] w-full max-w-[374px] overflow-y-auto rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_14px_34px_rgba(43,29,20,0.3),0_3px_0_#2B1D14]"
+          className="max-h-[90dvh] w-full max-w-[384px] overflow-y-auto rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_14px_34px_rgba(43,29,20,0.3),0_3px_0_#2B1D14]"
         >
           <div className="mb-3.5 flex items-center justify-between border-b border-[#2B1D14]/15 pb-3">
             <h2 id="settings-title" className="font-storybook text-[21px] font-bold text-[#2B1D14]">
-              Scenes & Settings
+              Scenes & Difficulty
             </h2>
             <button
               type="button"
@@ -393,35 +439,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          {/* Mode Toggle: Phase 1 vs Phase 2 */}
+          {/* 3-Level Difficulty Selector */}
           <div className="mb-4 border-t border-[#2B1D14]/15 pt-3.5">
-            <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Scavenger Mode</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onChangeMode('phase1')}
-                className={`rounded-[12px] border-[1.5px] px-3 py-2 text-left transition-colors ${
-                  mode === 'phase1'
-                    ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                    : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                }`}
-              >
-                <span className="block text-[13px] font-extrabold">Phase 1</span>
-                <span className="block text-[11.5px] font-semibold opacity-85">Classic · 12 Items</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeMode('phase2')}
-                className={`rounded-[12px] border-[1.5px] px-3 py-2 text-left transition-colors ${
-                  mode === 'phase2'
-                    ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                    : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                }`}
-              >
-                <span className="block text-[13px] font-extrabold">Phase 2</span>
-                <span className="block text-[11.5px] font-semibold opacity-85">Living · 15 Items</span>
-              </button>
+            <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Difficulty Level</p>
+            <div className="grid grid-cols-3 gap-2">
+              {DIFFICULTY_ORDER.map((diffId) => {
+                const cfg = DIFFICULTY_META[diffId];
+                const isSelected = difficulty === diffId;
+                const isCleared = completedKeys.has(getProgressKey(sceneId, diffId));
+                return (
+                  <button
+                    key={diffId}
+                    type="button"
+                    onClick={() => onChangeDifficulty(diffId)}
+                    className={`relative rounded-[12px] border-[1.5px] px-2 py-2 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
+                        : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
+                    }`}
+                  >
+                    {isCleared && (
+                      <span
+                        aria-label="Cleared"
+                        className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#3E7B8C]"
+                      >
+                        <svg viewBox="0 0 12 12" className="h-2.5 w-2.5">
+                          <path
+                            d="M2.5,6.2 L5,8.7 L9.5,3.5"
+                            fill="none"
+                            stroke="#FDF6EC"
+                            strokeWidth="1.9"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    )}
+                    <span className="block text-[12.5px] font-extrabold">
+                      {cfg.roman} · {cfg.label}
+                    </span>
+                    <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-85">
+                      {cfg.shortSubtitle}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-2 text-[11.5px] font-medium text-[#2B1D14]/72">
+              {DIFFICULTY_META[difficulty].description}
+            </p>
           </div>
 
           {/* Accessibility Toggles */}
@@ -482,7 +548,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClick={onRestart}
               className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
             >
-              Restart Scene
+              Restart Level
             </button>
             <button
               type="button"
@@ -503,11 +569,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
  * ============================================================================ */
 interface CompletionPostcardProps {
   sceneId: SceneId;
-  mode: GameMode;
+  difficulty: DifficultyLevel;
   totalFound: number;
   reducedMotion: boolean;
   onReplay: () => void;
-  onTryOtherMode: () => void;
+  onNextDifficulty: () => void;
   onTryOtherScene: () => void;
 }
 
@@ -524,22 +590,25 @@ const CELEBRATION_MOTES = [
 
 export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
   sceneId,
-  mode,
+  difficulty,
   totalFound,
   reducedMotion,
   onReplay,
-  onTryOtherMode,
+  onNextDifficulty,
   onTryOtherScene,
 }) => {
   const scene = SCENES_MANIFEST[sceneId];
   const otherScene = SCENES_MANIFEST[getOtherSceneId(sceneId)];
+  const diffCfg = DIFFICULTY_META[difficulty];
+  const nextDiffId = getNextDifficulty(difficulty);
+  const nextDiffCfg = nextDiffId ? DIFFICULTY_META[nextDiffId] : null;
 
   return (
     <div
       className="fixed inset-0 z-40 flex items-center justify-center px-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Scene Completed"
+      aria-label="Level Completed"
     >
       <div
         aria-hidden="true"
@@ -592,21 +661,21 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-[388px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14]"
+        className="relative z-10 w-full max-w-[392px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14]"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27] p-4">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
               <p className="text-[12px] font-bold tracking-wide text-[#B84A27]">
-                {scene.postcardTag}
+                {scene.postcardTag} · Level {diffCfg.roman} ({diffCfg.label})
               </p>
               <h2 className="font-storybook mt-0.5 text-[24px] font-bold leading-tight text-[#2B1D14]">
                 {scene.completionHeading}
               </h2>
             </div>
 
-            <div className="flex h-[58px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[6px] border-[1.5px] border-dashed border-[#2B1D14] bg-[#E8A838] text-[#2B1D14]">
-              <svg viewBox="0 0 28 28" className="h-7 w-7">
+            <div className="flex h-[58px] w-[54px] shrink-0 flex-col items-center justify-center rounded-[6px] border-[1.5px] border-dashed border-[#2B1D14] bg-[#E8A838] text-[#2B1D14]">
+              <svg viewBox="0 0 28 28" className="h-6 w-6">
                 {sceneId === 'riverside' ? (
                   <>
                     <path
@@ -627,7 +696,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                   />
                 )}
               </svg>
-              <span className="tabular-nums text-[10px] font-extrabold leading-none">
+              <span className="tabular-nums text-[10.5px] font-extrabold leading-none">
                 {totalFound}/{totalFound}
               </span>
             </div>
@@ -638,25 +707,47 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
             <strong className="tabular-nums font-extrabold text-[#2B1D14]">
               {totalFound}
             </strong>{' '}
-            treasures in <strong>{scene.title}</strong>. {scene.completionBody}
+            treasures on <strong>Level {diffCfg.roman} ({diffCfg.label})</strong> in{' '}
+            <strong>{scene.title}</strong>. {scene.completionBody}
           </p>
 
           <div className="mt-4 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={onTryOtherScene}
-              className="w-full rounded-[13px] border-2 border-[#2B1D14] bg-[#D96B27] px-4 py-2.5 text-[14.5px] font-extrabold text-[#FDF6EC] shadow-[0_3px_0_#2B1D14] transition-transform hover:bg-[#C75D1D] active:translate-y-[1px]"
-            >
-              Visit {otherScene.title}
-            </button>
-            <div className="grid grid-cols-2 gap-2">
+            {nextDiffCfg ? (
               <button
                 type="button"
-                onClick={onTryOtherMode}
-                className="rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2 text-[13px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform hover:bg-[#DCA030] active:translate-y-[1px]"
+                onClick={onNextDifficulty}
+                className="w-full rounded-[13px] border-2 border-[#2B1D14] bg-[#D96B27] px-4 py-2.5 text-[14.5px] font-extrabold text-[#FDF6EC] shadow-[0_3px_0_#2B1D14] transition-transform hover:bg-[#C75D1D] active:translate-y-[1px]"
               >
-                {mode === 'phase1' ? 'Phase 2 (15)' : 'Classic (12)'}
+                Next: Level {nextDiffCfg.roman} · {nextDiffCfg.label} ({nextDiffCfg.shortSubtitle})
               </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onTryOtherScene}
+                className="w-full rounded-[13px] border-2 border-[#2B1D14] bg-[#D96B27] px-4 py-2.5 text-[14.5px] font-extrabold text-[#FDF6EC] shadow-[0_3px_0_#2B1D14] transition-transform hover:bg-[#C75D1D] active:translate-y-[1px]"
+              >
+                Visit {otherScene.title}
+              </button>
+            )}
+
+            <div className="grid grid-cols-2 gap-2">
+              {nextDiffCfg ? (
+                <button
+                  type="button"
+                  onClick={onTryOtherScene}
+                  className="rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2 text-[13px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform hover:bg-[#DCA030] active:translate-y-[1px]"
+                >
+                  {otherScene.shortTitle}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNextDifficulty}
+                  className="rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2 text-[13px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform hover:bg-[#DCA030] active:translate-y-[1px]"
+                >
+                  Level I · Cozy
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onReplay}

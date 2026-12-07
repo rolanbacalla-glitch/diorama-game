@@ -1,28 +1,31 @@
 import React from 'react';
 import {
   CoverPropId,
-  GameMode,
+  DIFFICULTY_META,
+  DifficultyLevel,
+  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
+import { HintTarget } from './VillageDiorama';
 
 const CREAM = '#FDF6EC';
 const AMBER = '#D96B27';
 const OCHRE = '#E8A838';
 
 interface WizardingDioramaProps {
-  mode: GameMode;
+  difficulty: DifficultyLevel;
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
-  hintTarget: { x: number; y: number; key: number } | null;
+  hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
-  mode,
+  difficulty,
   collectedIds,
   openedCovers,
   highContrastAssist,
@@ -30,10 +33,8 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.wizarding_room;
-  const activeItems =
-    mode === 'phase2'
-      ? scene.items
-      : scene.items.filter((it) => it.phase === 1);
+  const diffConfig = DIFFICULTY_META[difficulty];
+  const activeItems = getItemsForScene('wizarding_room', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -66,7 +67,6 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
           </g>
         )}
 
-        {/* Embedded landmarks (curled cat, staircase lantern) use the high-res painting directly; collectible trinkets render cleanly on surfaces */}
         {!item.embeddedInArtwork && (
           <g
             transform={`rotate(${item.rotation}) scale(${item.scale})`}
@@ -88,18 +88,20 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
       shapeRendering="geometricPrecision"
     >
       <defs>
-        {/* Warm flickering firelight glow layered softly over the painted fireplace */}
         <radialGradient id="hearthLiveGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFE69A" stopOpacity="0.34" />
           <stop offset="50%" stopColor={OCHRE} stopOpacity="0.14" />
           <stop offset="100%" stopColor={AMBER} stopOpacity="0" />
         </radialGradient>
-
-        {/* Completion warm golden wash */}
         <radialGradient id="wizGoldenWash" cx="50%" cy="45%" r="72%">
           <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.42" />
           <stop offset="55%" stopColor={OCHRE} stopOpacity="0.2" />
           <stop offset="100%" stopColor={AMBER} stopOpacity="0.06" />
+        </radialGradient>
+        <radialGradient id="wizZoneHintGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.36" />
+          <stop offset="70%" stopColor={OCHRE} stopOpacity="0.18" />
+          <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -123,18 +125,18 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
         pointerEvents="none"
       />
 
-      {/* ==================== 3. HIDDEN ITEMS & PHASE 2 INTERACTIVE COVER PROPS ==================== */}
+      {/* ==================== 3. HIDDEN ITEMS & INTERACTIVE COVER PROPS ==================== */}
       <g id="wizarding-hidden-items-layer">
         {activeItems
           .filter((item) => item.layer !== 'under-cover')
           .map(renderHiddenItem)}
       </g>
 
-      {mode === 'phase2' && (
-        <g id="wizarding-phase2-cover-props-layer">
+      {diffConfig.usesCovers && (
+        <g id="wizarding-interactive-cover-props-layer">
           {scene.coverProps.map((cover) => {
             const isOpened = openedCovers.has(cover.id);
-            const revealedItem = scene.items.find((it) => it.id === cover.revealsItemId);
+            const revealedItem = activeItems.find((it) => it.id === cover.revealsItemId);
             const isItemCollected = collectedIds.has(cover.revealsItemId);
 
             return (
@@ -189,43 +191,71 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
         ))}
       </g>
 
-      {/* ==================== 5. HINT WHISPER RIPPLES (3 CONCENTRIC #E8A838 RINGS) ==================== */}
+      {/* ==================== 5. TIERED HINT WHISPER (PINPOINT OR MASTER SEARCH ZONE) ==================== */}
       {hintTarget && (
         <g
           key={hintTarget.key}
           transform={`translate(${hintTarget.x}, ${hintTarget.y})`}
           pointerEvents="none"
         >
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={OCHRE}
-            strokeWidth="6"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0s' }}
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={CREAM}
-            strokeWidth="4.8"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0.45s' }}
-          />
-          <circle
-            cx="0"
-            cy="0"
-            r="52"
-            fill="none"
-            stroke={OCHRE}
-            strokeWidth="5.4"
-            className="anim-hint-ripple"
-            style={{ animationDelay: '0.9s' }}
-          />
+          {hintTarget.mode === 'zone' ? (
+            <>
+              <circle cx="0" cy="0" r="175" fill="url(#wizZoneHintGlow)" />
+              <circle
+                cx="0"
+                cy="0"
+                r="175"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="5.5"
+                strokeDasharray="18 12"
+                className="anim-assist-halo"
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="130"
+                fill="none"
+                stroke={CREAM}
+                strokeWidth="4.5"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0s' }}
+              />
+            </>
+          ) : (
+            <>
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="6"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0s' }}
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={CREAM}
+                strokeWidth="4.8"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0.45s' }}
+              />
+              <circle
+                cx="0"
+                cy="0"
+                r="52"
+                fill="none"
+                stroke={OCHRE}
+                strokeWidth="5.4"
+                className="anim-hint-ripple"
+                style={{ animationDelay: '0.9s' }}
+              />
+            </>
+          )}
         </g>
       )}
 
