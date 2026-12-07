@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT ?? 3001);
 const AI_PROVIDER = (process.env.AI_PROVIDER ?? 'ollama').toLowerCase();
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL ?? 'http://192.168.1.189:11434').replace(/\/+$/, '');
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? 'gemma4:e2b';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL ?? 'llama3.2:3b';
 const REQUEST_TIMEOUT_MS = 45_000;
 
 const app = express();
