@@ -11,12 +11,14 @@ import {
   HiddenItemDef,
   ItemId,
   ProgressKey,
+  SCENE_ORDER,
   SceneId,
   SCENES_MANIFEST,
 } from './data/sceneManifest';
 import { soundEngine } from './audio/soundEngine';
 import { HintTarget, VillageDiorama } from './components/VillageDiorama';
 import { WizardingDiorama } from './components/WizardingDiorama';
+import { FunFairDiorama } from './components/FunFairDiorama';
 import { ChecklistTray } from './components/ChecklistTray';
 import { ControlDock } from './components/ControlDock';
 import {
@@ -64,7 +66,7 @@ function clamp(val: number, min: number, max: number) {
 
 function createInitialProgress(): Record<ProgressKey, LevelProgress> {
   const entries = {} as Record<ProgressKey, LevelProgress>;
-  (['riverside', 'wizarding_room'] as SceneId[]).forEach((sid) => {
+  SCENE_ORDER.forEach((sid) => {
     DIFFICULTY_ORDER.forEach((diff) => {
       entries[getProgressKey(sid, diff)] = {
         collectedIds: new Set(),
@@ -77,7 +79,7 @@ function createInitialProgress(): Record<ProgressKey, LevelProgress> {
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>('TITLE');
-  const [sceneId, setSceneId] = useState<SceneId>('riverside');
+  const [sceneId, setSceneId] = useState<SceneId>('fun_fair');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
   const [progressByKey, setProgressByKey] =
     useState<Record<ProgressKey, LevelProgress>>(createInitialProgress);
@@ -115,10 +117,10 @@ export default function App() {
   const activeCollectedIds = currentProgress.collectedIds;
   const openedCovers = currentProgress.openedCovers;
 
-  // Track which of the 6 (diorama × difficulty) levels have been completed
+  // Track which of the (diorama × difficulty) levels have been completed
   const completedKeys = useMemo(() => {
     const done = new Set<ProgressKey>();
-    (['riverside', 'wizarding_room'] as SceneId[]).forEach((sid) => {
+    SCENE_ORDER.forEach((sid) => {
       DIFFICULTY_ORDER.forEach((diff) => {
         const key = getProgressKey(sid, diff);
         const items = getItemsForScene(sid, diff);
@@ -904,7 +906,11 @@ export default function App() {
         onPointerUp={handlePointerUpOrCancel}
         onPointerCancel={handlePointerUpOrCancel}
         className={`relative z-[1] flex-1 overflow-hidden cursor-grab active:cursor-grabbing ${
-          sceneId === 'riverside' ? 'bg-[#E9C78A]' : 'bg-[#774829]'
+          sceneId === 'riverside'
+            ? 'bg-[#E9C78A]'
+            : sceneId === 'fun_fair'
+            ? 'bg-[#E8BC73]'
+            : 'bg-[#774829]'
         }`}
         style={{ touchAction: 'none' }}
         aria-label={`${activeScene.title} — Level ${diffConfig.roman} ${diffConfig.label} diorama`}
@@ -927,8 +933,17 @@ export default function App() {
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
-          ) : (
+          ) : sceneId === 'wizarding_room' ? (
             <WizardingDiorama
+              difficulty={difficulty}
+              collectedIds={activeCollectedIds}
+              openedCovers={openedCovers}
+              highContrastAssist={highContrastAssist}
+              hintTarget={hintTarget}
+              isCompleted={gameState === 'COMPLETED'}
+            />
+          ) : (
+            <FunFairDiorama
               difficulty={difficulty}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}

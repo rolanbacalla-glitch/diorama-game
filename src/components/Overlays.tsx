@@ -10,6 +10,7 @@ import {
   HiddenItemDef,
   ItemId,
   ProgressKey,
+  SCENE_ORDER,
   SceneId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
@@ -132,13 +133,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
-          {/* Diorama Switcher */}
+          {/* 3-Diorama Switcher */}
           <div
             role="radiogroup"
             aria-label="Choose diorama scene"
-            className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
+            className="mb-2.5 grid grid-cols-3 gap-1 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
-            {(['riverside', 'wizarding_room'] as SceneId[]).map((sid) => {
+            {SCENE_ORDER.map((sid) => {
               const isSelected = sceneId === sid;
               const completedCount = DIFFICULTY_ORDER.filter((d) =>
                 completedKeys.has(getProgressKey(sid, d))
@@ -150,18 +151,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => onSelectScene(sid)}
-                  className={`rounded-[9px] px-2 py-2 text-center transition-colors whitespace-nowrap ${
+                  className={`rounded-[9px] px-1.5 py-2 text-center transition-colors ${
                     isSelected
                       ? 'border-[1.5px] border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
                       : 'text-[#2B1D14]/75 font-semibold hover:text-[#2B1D14]'
                   }`}
                 >
-                  <span className="block text-[12.5px] leading-tight">
-                    {sid === 'riverside' ? 'Autumn Riverside' : 'Wizarding Room'}
+                  <span className="block text-[11.5px] leading-tight whitespace-nowrap">
+                    {SCENES_MANIFEST[sid].shortTitle}
                   </span>
                   {completedCount > 0 && (
-                    <span className="mt-0.5 block tabular-nums text-[10px] font-bold text-[#3E7B8C]">
-                      {completedCount}/3 levels cleared
+                    <span className="mt-0.5 block tabular-nums text-[9.5px] font-bold text-[#3E7B8C]">
+                      {completedCount}/3 cleared
                     </span>
                   )}
                 </button>
@@ -312,6 +313,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 ? 'Master Silhouette · Match its shape in the scene'
                 : sceneId === 'riverside'
                 ? 'Hidden somewhere along the riverside'
+                : sceneId === 'fun_fair'
+                ? 'Hidden somewhere around the autumn fun fair'
                 : 'Hidden inside the common room & apothecary'}
             </p>
 
@@ -403,39 +406,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Diorama Switcher */}
           <div className="mb-4">
             <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onChangeScene('riverside')}
-                className={`rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition-colors ${
-                  sceneId === 'riverside'
-                    ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                    : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                }`}
-              >
-                <span className="block text-[13px] font-extrabold leading-tight">
-                  Autumn Riverside
-                </span>
-                <span className="mt-0.5 block text-[11px] font-semibold opacity-85">
-                  Village & Jetties
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeScene('wizarding_room')}
-                className={`rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition-colors ${
-                  sceneId === 'wizarding_room'
-                    ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                    : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                }`}
-              >
-                <span className="block text-[13px] font-extrabold leading-tight">
-                  Wizarding Room
-                </span>
-                <span className="mt-0.5 block text-[11px] font-semibold opacity-85">
-                  Hearth & Apothecary
-                </span>
-              </button>
+            <div className="grid grid-cols-3 gap-1.5">
+              {SCENE_ORDER.map((sid) => {
+                const cfg = SCENES_MANIFEST[sid];
+                const isSelected = sceneId === sid;
+                return (
+                  <button
+                    key={sid}
+                    type="button"
+                    onClick={() => onChangeScene(sid)}
+                    className={`rounded-[12px] border-[1.5px] px-2 py-2 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
+                        : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
+                    }`}
+                  >
+                    <span className="block text-[11.5px] font-extrabold leading-tight">
+                      {cfg.shortTitle}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] font-semibold opacity-85 leading-tight">
+                      {cfg.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -643,6 +637,13 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                   />
                   <line x1="-8" y1="0" x2="8" y2="0" stroke="#2B1D14" strokeWidth="1" />
                 </>
+              ) : sceneId === 'fun_fair' ? (
+                <polygon
+                  points="-10,-7 10,-7 0,10"
+                  fill={idx % 3 === 0 ? '#3E7B8C' : mote.color}
+                  stroke="#2B1D14"
+                  strokeWidth="1.5"
+                />
               ) : (
                 <path
                   d="M0,-11 L2.8,-2.8 L11,0 L2.8,2.8 L0,11 L-2.8,2.8 L-11,0 L-2.8,-2.8 Z"
@@ -685,6 +686,23 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                       strokeWidth="1.8"
                     />
                     <line x1="14" y1="9" x2="14" y2="25" stroke="#2B1D14" strokeWidth="1.6" />
+                  </>
+                ) : sceneId === 'fun_fair' ? (
+                  <>
+                    <circle
+                      cx="14"
+                      cy="12.5"
+                      r="8"
+                      fill="#FDF6EC"
+                      stroke="#2B1D14"
+                      strokeWidth="1.8"
+                    />
+                    <path
+                      d="M14,4.5 L14,20.5 M6,12.5 L22,12.5 M10,24 L14,14 L18,24"
+                      stroke="#2B1D14"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
                   </>
                 ) : (
                   <path
@@ -869,6 +887,13 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
                   stroke="#2B1D14"
                   strokeWidth="1.2"
                 />
+              ) : sceneId === 'fun_fair' ? (
+                <polygon
+                  points="-5,-4 5,-4 0,6"
+                  fill={mote.color}
+                  stroke="#2B1D14"
+                  strokeWidth="1.2"
+                />
               ) : (
                 <circle
                   cx="0"
@@ -959,6 +984,13 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
               />
               <line x1="-10" y1="0" x2="10" y2="0" stroke="#2B1D14" strokeWidth="1.2" />
             </>
+          ) : sceneId === 'fun_fair' ? (
+            <polygon
+              points="-11,-9 11,-9 0,13"
+              fill="#E8A838"
+              stroke="#2B1D14"
+              strokeWidth="1.8"
+            />
           ) : (
             <path
               d="M0,-13 L3.5,-3.5 L13,0 L3.5,3.5 L0,13 L-3.5,3.5 L-13,0 L-3.5,-3.5 Z"

@@ -125,6 +125,25 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
                   strokeLinecap="round"
                 />
               </>
+            ) : sceneId === 'fun_fair' ? (
+              <>
+                <circle
+                  cx="14"
+                  cy="12.5"
+                  r="8"
+                  fill="#FDF6EC"
+                  stroke="#2B1D14"
+                  strokeWidth="1.9"
+                />
+                <path
+                  d="M14,4.5 L14,20.5 M6,12.5 L22,12.5 M8.5,7 L19.5,18 M19.5,7 L8.5,18 M10,24 L14,14 L18,24"
+                  stroke="#2B1D14"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="14" cy="12.5" r="2.2" fill="#E8A838" stroke="#2B1D14" strokeWidth="1.4" />
+              </>
             ) : (
               <path
                 d="M14,3 L17,11 L25,14 L17,17 L14,25 L11,17 L3,14 L11,11 Z"

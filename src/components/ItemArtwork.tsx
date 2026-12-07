@@ -710,6 +710,281 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
           <rect x="-6.5" y="-16" width="13" height="3.5" rx="1.5" fill={CREAM} />
         </g>
       );
+
+    /* ==================== AUTUMN FUN FAIR ITEMS ==================== */
+
+    /* F1. Ticket Booth Sign */
+    case 'ticket-sign':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="-23" y="-13" width="46" height="26" rx="4" fill="#C48B50" />
+          <rect x="-19" y="-9" width="38" height="18" rx="2.5" fill={CREAM} strokeWidth="1.4" />
+          <path d="M-12,-3 L-8,-3 M-10,-3 L-10,4 M-4,-3 L-4,4 M3,-3 Q-1,-3 -1,0.5 Q-1,4 3,4 M7,-3 L7,4 M7,0.5 L12,-3 M7,0.5 L12,4" fill="none" strokeWidth="1.7" />
+          <circle cx="-15" cy="-16" r="2.2" fill={OCHRE} />
+          <circle cx="15" cy="-16" r="2.2" fill={OCHRE} />
+        </g>
+      );
+
+    /* F2. Painted Carousel Horse */
+    case 'carousel-horse':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Brass carousel pole */}
+          <line x1="0" y1="-24" x2="0" y2="23" stroke={OCHRE} strokeWidth="3.6" />
+          <line x1="0" y1="-24" x2="0" y2="23" stroke={INK} strokeWidth="1.2" />
+          {/* Wooden steed body */}
+          <path
+            d="M-16,4 C-16,-5 -4,-7 4,-5 C9,-4 15,-12 19,-13 C22,-13 24,-9 21,-5 L16,-2 C15,4 11,9 6,9 L-11,9 C-16,9 -18,7 -16,4 Z"
+            fill="#C99259"
+          />
+          {/* Flowing mane & tail */}
+          <path d="M7,-6 C8,-12 13,-15 16,-14" fill="none" stroke={RUST} strokeWidth="3" />
+          <path d="M-16,2 C-22,4 -24,11 -19,14" fill="none" stroke={RUST} strokeWidth="3.2" />
+          {/* Saddle */}
+          <path d="M-6,-6 Q0,-2 6,-6 L4,2 Q0,4 -4,2 Z" fill={SLATE} />
+          {/* Prancing legs */}
+          <path d="M-11,9 L-17,18 M-6,9 L-5,20 M6,9 L15,15 M10,8 L18,9" strokeWidth="2.4" />
+          <circle cx="18" cy="-10" r="1.2" fill={INK} stroke="none" />
+        </g>
+      );
+
+    /* F3. Glazed Caramel Apple */
+    case 'caramel-apple':
+      return (
+        <g stroke={INK} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="20" rx="14" ry="4" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Wooden candy stick */}
+          <rect x="-2.2" y="-23" width="4.4" height="16" rx="2" fill="#D5A060" />
+          {/* Ribbons around stick */}
+          <path d="M-2,-11 Q-8,-14 -7,-8 Z" fill={OCHRE} />
+          <path d="M2,-11 Q8,-14 7,-8 Z" fill={OCHRE} />
+          {/* Plump glazed red-amber apple */}
+          <path
+            d="M0,-9 C-11,-12 -18,-3 -16,8 C-14,17 -6,21 0,19 C6,21 14,17 16,8 C18,-3 11,-12 0,-9 Z"
+            fill={RUST}
+          />
+          {/* Caramel drip & glossy highlight */}
+          <path
+            d="M-15,5 C-11,11 -6,7 -2,11 C3,14 8,8 14,9 C11,16 5,19 0,18 C-6,19 -13,15 -15,5 Z"
+            fill={OCHRE}
+            stroke="none"
+          />
+          <path
+            d="M0,-9 C-11,-12 -18,-3 -16,8 C-14,17 -6,21 0,19 C6,21 14,17 16,8 C18,-3 11,-12 0,-9 Z"
+            fill="none"
+          />
+          <path d="M-9,-3 C-10,1 -9,4 -6,6" fill="none" stroke="#FFF8EC" strokeWidth="2.2" />
+        </g>
+      );
+
+    /* F4. Overflowing Popcorn Tub */
+    case 'popcorn-bucket':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="21" rx="18" ry="4" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Puffy popped corn mound */}
+          <circle cx="-11" cy="-7" r="6.5" fill={CREAM} />
+          <circle cx="11" cy="-7" r="6.5" fill={CREAM} />
+          <circle cx="-3" cy="-12" r="7.5" fill="#FFFDF8" />
+          <circle cx="6" cy="-11" r="6.8" fill={OCHRE} />
+          <circle cx="0" cy="-6" r="7" fill={CREAM} />
+          {/* Striped tapered popcorn tub */}
+          <polygon points="-17,-4 17,-4 13,20 -13,20" fill={CREAM} />
+          <polygon points="-10,-4 -4,-4 -3,20 -8,20" fill={RUST} />
+          <polygon points="4,-4 10,-4 8,20 3,20" fill={RUST} />
+          <polygon points="-17,-4 17,-4 13,20 -13,20" fill="none" />
+          {/* Rim */}
+          <rect x="-18.5" y="-6" width="37" height="4.5" rx="2" fill={OCHRE} />
+        </g>
+      );
+
+    /* F5. Ring Toss Bottles */
+    case 'ring-toss-bottle':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="21" rx="19" ry="4" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Glass fairground target bottle */}
+          <path
+            d="M-4,-20 L4,-20 L4,-10 L10,-2 L10,19 C10,20.5 -10,20.5 -10,19 L-10,-2 L-4,-10 Z"
+            fill="#9BD0DD"
+          />
+          <path d="M-6,1 L-6,15" fill="none" stroke="#FFFFFF" strokeWidth="2.2" opacity="0.75" />
+          <rect x="-5.5" y="-22" width="11" height="3.5" rx="1.5" fill={CREAM} />
+          {/* Tossed terracotta ring encircling bottle neck */}
+          <ellipse cx="0" cy="-7" rx="16" ry="5" fill="none" stroke={INK} strokeWidth="5.2" />
+          <ellipse cx="0" cy="-7" rx="16" ry="5" fill="none" stroke={AMBER} strokeWidth="2.8" />
+        </g>
+      );
+
+    /* F6. Fairground Balloons */
+    case 'balloon-cluster':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {/* Strings */}
+          <path d="M-9,-3 Q-3,12 0,24 M9,-2 Q3,12 0,24 M0,-7 L0,24" fill="none" strokeWidth="1.5" />
+          {/* Back slate-teal balloon */}
+          <ellipse cx="-10" cy="-8" rx="10" ry="12.5" fill={SLATE} />
+          {/* Back ochre balloon */}
+          <ellipse cx="10" cy="-6" rx="10" ry="12.5" fill={OCHRE} />
+          {/* Front burnt amber balloon */}
+          <ellipse cx="0" cy="-12" rx="10.5" ry="13" fill={AMBER} />
+          <path d="M-4,-18 C-6,-15 -6,-11 -4,-9" fill="none" stroke="#FFF9DF" strokeWidth="2" opacity="0.8" />
+          <polygon points="0,1 -3,4 3,4" fill={AMBER} />
+        </g>
+      );
+
+    /* F7. Ferris Wheel Gondola */
+    case 'ferris-gondola':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Suspension struts */}
+          <circle cx="0" cy="-21" r="3" fill={OCHRE} />
+          <path d="M0,-18 L-13,-3 M0,-18 L13,-3" strokeWidth="1.8" />
+          {/* Gondola canopy roof */}
+          <path d="M-16,-3 Q0,-11 16,-3 Z" fill={RUST} />
+          {/* Open sides & hanging gondola basket */}
+          <line x1="-13" y1="-3" x2="-13" y2="6" />
+          <line x1="13" y1="-3" x2="13" y2="6" />
+          <path d="M-16,6 L16,6 L12,18 C6,20 -6,20 -12,18 Z" fill={OCHRE} />
+          <line x1="-14" y1="11" x2="14" y2="11" strokeWidth="1.3" opacity="0.7" />
+        </g>
+      );
+
+    /* F8. Carved Midway Pumpkin */
+    case 'jack-o-lantern':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="18" rx="20" ry="4.5" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          <path d="M-1,-14 C-1,-21 4,-22 6,-17" fill="none" stroke="#536340" strokeWidth="3.4" />
+          <ellipse cx="-8" cy="2" rx="12" ry="14.5" fill={AMBER} />
+          <ellipse cx="8" cy="2" rx="12" ry="14.5" fill={AMBER} />
+          <ellipse cx="0" cy="2" rx="10" ry="15" fill="#EE8A2D" />
+          <polygon points="-7,-3 -3,-7 -1,-1" fill="#3F1E0E" stroke="none" />
+          <polygon points="7,-3 3,-7 1,-1" fill="#3F1E0E" stroke="none" />
+          <path d="M-7,4 Q0,11 7,4 Q3,6 0,7 Q-3,6 -7,4 Z" fill="#3F1E0E" stroke="none" />
+        </g>
+      );
+
+    /* F9. Autumn Pinwheel */
+    case 'pinwheel-toy':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="-2" y="-2" width="4" height="25" rx="2" fill="#C48B50" />
+          {/* 4 colorful pinwheel sails */}
+          <path d="M0,-6 L-4,-22 C4,-24 10,-16 0,-6 Z" fill={RUST} />
+          <path d="M0,-6 L16,-10 C18,-2 10,4 0,-6 Z" fill={OCHRE} />
+          <path d="M0,-6 L4,10 C-4,12 -10,4 0,-6 Z" fill={SLATE} />
+          <path d="M0,-6 L-16,-2 C-18,-10 -10,-16 0,-6 Z" fill={AMBER} />
+          <circle cx="0" cy="-6" r="3.4" fill={CREAM} />
+        </g>
+      );
+
+    /* F10. Plush Teddy Bear Prize */
+    case 'fair-prize-bear':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="20" rx="17" ry="4.2" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          {/* Round bear ears */}
+          <circle cx="-11" cy="-14" r="5" fill="#C48B50" />
+          <circle cx="11" cy="-14" r="5" fill="#C48B50" />
+          {/* Teddy body */}
+          <ellipse cx="0" cy="8" rx="12" ry="11.5" fill="#C48B50" />
+          <ellipse cx="0" cy="9" rx="7" ry="7.5" fill={CREAM} strokeWidth="1.2" />
+          {/* Arms & legs */}
+          <ellipse cx="-13" cy="5" rx="4.5" ry="6" transform="rotate(20 -13 5)" fill="#C48B50" />
+          <ellipse cx="13" cy="5" rx="4.5" ry="6" transform="rotate(-20 13 5)" fill="#C48B50" />
+          <ellipse cx="-8" cy="17" rx="5.5" ry="4" fill="#B57A40" />
+          <ellipse cx="8" cy="17" rx="5.5" ry="4" fill="#B57A40" />
+          {/* Bear head & snout */}
+          <circle cx="0" cy="-7" r="11" fill="#C48B50" />
+          <ellipse cx="0" cy="-4.5" rx="5.5" ry="4" fill={CREAM} strokeWidth="1.2" />
+          <circle cx="-4" cy="-9" r="1.4" fill={INK} stroke="none" />
+          <circle cx="4" cy="-9" r="1.4" fill={INK} stroke="none" />
+          <circle cx="0" cy="-5.5" r="1.8" fill={INK} stroke="none" />
+          {/* Terracotta prize bow tie */}
+          <path d="M0,1 L-6,-2 L-6,4 Z M0,1 L6,-2 L6,4 Z" fill={RUST} />
+        </g>
+      );
+
+    /* F11. Golden Fairground Ticket */
+    case 'golden-ticket':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="0" r="21" fill={OCHRE} opacity={inTray ? '0.18' : '0.32'} stroke="none" />
+          <g transform="rotate(-14)">
+            <path
+              d="M-22,-11 L22,-11 L22,-5 C18,-5 18,5 22,5 L22,11 L-22,11 L-22,5 C-18,5 -18,-5 -22,-5 Z"
+              fill={OCHRE}
+            />
+            <rect x="-15" y="-7" width="30" height="14" rx="1.5" fill="#FFF8DC" strokeWidth="1.2" />
+            <path
+              d="M0,-4.5 L1.5,-1.2 L5,-0.8 L2.3,1.5 L3.1,4.8 L0,3 L-3.1,4.8 L-2.3,1.5 L-5,-0.8 L-1.5,-1.2 Z"
+              fill={AMBER}
+              strokeWidth="1.1"
+            />
+          </g>
+        </g>
+      );
+
+    /* F12. Brass Fairground Bell */
+    case 'brass-bell':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="20" rx="16" ry="4" fill="rgba(43,29,20,0.22)" stroke="none" />}
+          <rect x="-3.5" y="-23" width="7" height="14" rx="3" fill={RUST} />
+          <path
+            d="M-9,-9 C-9,-14 9,-14 9,-9 L15,12 C16,15 11,17 0,17 C-11,17 -16,15 -15,12 Z"
+            fill={OCHRE}
+          />
+          <path d="M-5,-5 L-9,10" stroke="#FFF8DC" strokeWidth="2.2" opacity="0.85" />
+          <ellipse cx="0" cy="14" rx="14.5" ry="3.2" fill="#C98A24" />
+          <circle cx="0" cy="17.5" r="3" fill={AMBER} />
+        </g>
+      );
+
+    /* F13. Spun Cotton Candy */
+    case 'candy-floss':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="22" rx="11" ry="3.2" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Paper cone */}
+          <polygon points="-5,2 5,2 0,22" fill={CREAM} />
+          {/* Fluffy spun sugar puffs */}
+          <circle cx="-8" cy="-4" r="8.5" fill="#F4C7B8" />
+          <circle cx="8" cy="-4" r="8.5" fill="#F4C7B8" />
+          <circle cx="0" cy="-12" r="10" fill="#F8DDD2" />
+          <circle cx="-4" cy="-2" r="7.5" fill="#F8DDD2" stroke="none" />
+          <path d="M-11,-9 C-8,-16 4,-18 10,-12" fill="none" stroke="#FFFFFF" strokeWidth="2" opacity="0.75" />
+        </g>
+      );
+
+    /* F14. Brass Announcer Megaphone */
+    case 'brass-megaphone':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(-18)">
+            <path d="M-17,-4 L13,-15 L13,15 L-17,4 Z" fill={OCHRE} />
+            <ellipse cx="13" cy="0" rx="5.5" ry="15" fill={RUST} />
+            <rect x="-21" y="-4.5" width="6" height="9" rx="2" fill={RUST} />
+            <path d="M-6,6 L-4,15 L2,15 L0,7" fill={AMBER} />
+            <line x1="-10" y1="-4" x2="6" y2="-10" stroke="#FFF8DC" strokeWidth="2" opacity="0.75" />
+          </g>
+        </g>
+      );
+
+    /* F15. Golden Star Pennant */
+    case 'star-bunting':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M-22,-16 Q0,-10 22,-16" fill="none" strokeWidth="2" />
+          <polygon points="-14,-13 14,-13 0,18" fill={OCHRE} />
+          <path
+            d="M0,-7 L2,-2 L7,-1.5 L3.3,1.8 L4.3,6.8 L0,4.2 L-4.3,6.8 L-3.3,1.8 L-7,-1.5 L-2,-2 Z"
+            fill="#FFFDF8"
+            strokeWidth="1.3"
+          />
+        </g>
+      );
   }
 };
 
@@ -941,6 +1216,91 @@ export const CoverPropArtwork: React.FC<CoverPropArtworkProps> = ({ id, isOpened
           <rect x="-22" y="-15" width="46" height="8" fill={CREAM} strokeWidth="1.2" />
           <rect x="-28" y="-18" width="12" height="14" rx="2" fill="#92361A" />
           <rect x="6" y="-14" width="6" height="6" rx="1" fill={OCHRE} />
+        </g>
+      );
+
+    /* ==================== AUTUMN FUN FAIR COVER PROPS ==================== */
+
+    /* F-Cover 1. Striped Tent Curtain -> parts open to reveal Plush Teddy Bear Prize */
+    case 'cover-prize-tent':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {/* Dark cozy booth interior behind parted curtains */}
+            <rect x="-32" y="-26" width="64" height="50" rx="4" fill="#5D3A21" />
+            {/* Left tied-back striped drape */}
+            <path d="M-34,-28 L-14,-28 C-16,-6 -22,12 -32,24 L-36,24 Z" fill={RUST} />
+            <path d="M-36,2 Q-26,6 -20,2" fill="none" stroke={OCHRE} strokeWidth="3" />
+            {/* Right tied-back striped drape */}
+            <path d="M14,-28 L34,-28 L36,24 L32,24 C22,12 16,-6 14,-28 Z" fill={CREAM} />
+            <path d="M20,2 Q26,6 36,2" fill="none" stroke={OCHRE} strokeWidth="3" />
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="-34" y="-28" width="68" height="54" rx="3" fill={CREAM} />
+          <rect x="-34" y="-28" width="14" height="54" fill={RUST} />
+          <rect x="-6" y="-28" width="12" height="54" fill={RUST} />
+          <rect x="20" y="-28" width="14" height="54" fill={RUST} />
+          <rect x="-34" y="-28" width="68" height="54" rx="3" fill="none" />
+          <line x1="0" y1="-28" x2="0" y2="26" strokeWidth="2.2" />
+          {/* Golden curtain tieback tassels */}
+          <circle cx="-3" cy="2" r="3" fill={OCHRE} />
+          <circle cx="3" cy="2" r="3" fill={OCHRE} />
+        </g>
+      );
+
+    /* F-Cover 2. Wooden Barrel Lid -> lifts open to reveal Golden Fairground Ticket */
+    case 'cover-ring-barrel':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {/* Barrel rim opening */}
+            <ellipse cx="0" cy="-2" rx="28" ry="12" fill="#4A2E1A" />
+            <ellipse cx="0" cy="-2" rx="22" ry="8" fill="#6E4427" strokeWidth="1.2" />
+            {/* Round wooden lid propped to the side */}
+            <g transform="translate(-30, -14) rotate(-28)">
+              <ellipse cx="0" cy="0" rx="22" ry="9" fill="#C48B50" />
+              <rect x="-5" y="-4" width="10" height="4" rx="1.5" fill={RUST} />
+            </g>
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="0" rx="29" ry="13" fill="#B87E4E" />
+          <line x1="-18" y1="-9" x2="-18" y2="9" strokeWidth="1.3" opacity="0.65" />
+          <line x1="0" y1="-12" x2="0" y2="12" strokeWidth="1.3" opacity="0.65" />
+          <line x1="18" y1="-9" x2="18" y2="9" strokeWidth="1.3" opacity="0.65" />
+          {/* Wooden handle bar */}
+          <rect x="-9" y="-4" width="18" height="6" rx="2" fill={RUST} />
+        </g>
+      );
+
+    /* F-Cover 3. Loose Golden Hay Mound -> scatters aside to reveal Brass Fairground Bell */
+    case 'cover-hay-bundle':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+            <ellipse cx="0" cy="6" rx="28" ry="12" fill="#C99A4E" opacity="0.45" stroke="none" />
+            <g transform="translate(-32, -10) rotate(-20)">
+              <path d="M-14,4 L14,-4 M-12,8 L12,2 M-10,0 L10,-8" stroke={OCHRE} strokeWidth="3.5" />
+              <path d="M-14,4 L14,-4 M-12,8 L12,2" stroke={INK} strokeWidth="1.2" />
+            </g>
+            <g transform="translate(32, -8) rotate(24)">
+              <path d="M-14,4 L14,-4 M-12,8 L12,2 M-10,0 L10,-8" stroke={OCHRE} strokeWidth="3.5" />
+              <path d="M-14,4 L14,-4 M-12,8 L12,2" stroke={INK} strokeWidth="1.2" />
+            </g>
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="18" rx="42" ry="11" fill="rgba(43,29,20,0.2)" stroke="none" />
+          <path d="M-40,14 C-36,-10 -14,-22 0,-20 C16,-22 36,-8 40,14 C22,20 -22,20 -40,14 Z" fill={OCHRE} />
+          <path d="M-28,8 L-10,-8 M-14,12 L4,-10 M2,10 L18,-6 M14,12 L28,-2 M-22,2 L22,2" fill="none" stroke={RUST} strokeWidth="1.8" />
+          <path d="M-4,-19 Q3,-26 10,-19 Q3,-14 -4,-19 Z" fill={AMBER} />
         </g>
       );
   }

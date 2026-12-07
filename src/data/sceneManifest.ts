@@ -1,4 +1,5 @@
-export type SceneId = 'riverside' | 'wizarding_room';
+export type SceneId = 'riverside' | 'wizarding_room' | 'fun_fair';
+export const SCENE_ORDER: SceneId[] = ['riverside', 'wizarding_room', 'fun_fair'];
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type ProgressKey = `${SceneId}:${DifficultyLevel}`;
 
@@ -84,7 +85,23 @@ export type ItemId =
   | 'cat-figurine'
   | 'starlight-crystal'
   | 'tiny-brass-bell'
-  | 'glow-vial';
+  | 'glow-vial'
+  // Autumn Fun Fair — 15-Item Tiered Catalogue
+  | 'ticket-sign'
+  | 'carousel-horse'
+  | 'caramel-apple'
+  | 'popcorn-bucket'
+  | 'ring-toss-bottle'
+  | 'balloon-cluster'
+  | 'ferris-gondola'
+  | 'jack-o-lantern'
+  | 'pinwheel-toy'
+  | 'fair-prize-bear'
+  | 'golden-ticket'
+  | 'brass-bell'
+  | 'candy-floss'
+  | 'brass-megaphone'
+  | 'star-bunting';
 
 export type CoverPropId =
   // Autumn Riverside Interactive Cover Props
@@ -94,9 +111,13 @@ export type CoverPropId =
   // Wizarding Common Room Interactive Cover Props
   | 'cover-trunk-lid'
   | 'cover-herb-bundle'
-  | 'cover-spellbook-stack';
+  | 'cover-spellbook-stack'
+  // Autumn Fun Fair Interactive Cover Props
+  | 'cover-prize-tent'
+  | 'cover-ring-barrel'
+  | 'cover-hay-bundle';
 
-export type CoverSoundType = 'leaves' | 'wicker' | 'tarp' | 'trunk' | 'herbs' | 'books';
+export type CoverSoundType = 'leaves' | 'wicker' | 'tarp' | 'trunk' | 'herbs' | 'books' | 'curtain';
 
 export interface HiddenItemDef {
   id: ItemId;
@@ -637,6 +658,254 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
       },
     ],
   },
+
+  fun_fair: {
+    id: 'fun_fair',
+    title: 'Autumn Fun Fair',
+    shortTitle: 'Fun Fair',
+    subtitle: 'Midway & Carousel',
+    postcardTag: 'Fairground Souvenir',
+    completionHeading: 'Midway Magic Found!',
+    completionBody:
+      'String lights twinkle warmly above the carousel while the scent of caramel apples and toasted popcorn drifts across the autumn fairgrounds.',
+    imageUrl: '/assets/aistudio/fun_fair_diorama.jpg',
+    worldWidth: 1792,
+    worldHeight: 2400,
+    defaultFocus: { x: 896, y: 1260 },
+    items: [
+      // Tier 1 (Easy — 8 focal treasures in plain sight)
+      {
+        id: 'ticket-sign',
+        name: 'Ticket Booth Sign',
+        clue: 'A carved wooden TICKET sign above the cozy fairground entry booth.',
+        x: 665,
+        y: 1085,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 72,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'carousel-horse',
+        name: 'Painted Carousel Horse',
+        clue: 'A galloping wooden steed poised beneath the striped merry-go-round canopy.',
+        x: 1260,
+        y: 1065,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 72,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'caramel-apple',
+        name: 'Glazed Caramel Apple',
+        clue: 'A glossy candied autumn apple resting on the striped snack cart counter.',
+        x: 1455,
+        y: 1835,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 62,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'popcorn-bucket',
+        name: 'Overflowing Popcorn Tub',
+        clue: 'A striped fairground tub brimming with warm popcorn on the right snack cart.',
+        x: 1625,
+        y: 1810,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 66,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'ring-toss-bottle',
+        name: 'Ring Toss Bottles',
+        clue: 'A tidy row of glass game bottles lined up inside the Ring Toss stall.',
+        x: 1195,
+        y: 1515,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 74,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'courtyard',
+      },
+      {
+        id: 'balloon-cluster',
+        name: 'Fairground Balloons',
+        clue: 'A cheerful bundle of slate-teal, ochre, and amber balloons tied to a rolling cart.',
+        x: 1125,
+        y: 1945,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 88,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'ferris-gondola',
+        name: 'Ferris Wheel Gondola',
+        clue: 'The lowest swinging passenger basket beneath the vintage timber Ferris wheel.',
+        x: 515,
+        y: 915,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 72,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'jack-o-lantern',
+        name: 'Carved Midway Pumpkin',
+        clue: 'A grinning carved jack-o’-lantern resting by the grassy meadow below the Ferris wheel.',
+        x: 815,
+        y: 865,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 62,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+
+      // Tier 2 (Medium — +4 items: 1 tucked keepsake + 3 interactive cover secrets)
+      {
+        id: 'pinwheel-toy',
+        name: 'Autumn Pinwheel',
+        clue: 'A striped paper windmill pinwheel tucked atop the left-side golden hay bales.',
+        x: 215,
+        y: 1412,
+        scale: 1.24,
+        rotation: -8,
+        hitRadius: 58,
+        tier: 2,
+        layer: 'midground',
+      },
+      {
+        id: 'fair-prize-bear',
+        name: 'Plush Teddy Bear Prize',
+        clue: 'Tucked snugly behind the striped canvas curtain of the carnival prize tent.',
+        x: 310,
+        y: 1265,
+        scale: 1.38,
+        rotation: -4,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-prize-tent',
+        layer: 'under-cover',
+      },
+      {
+        id: 'golden-ticket',
+        name: 'Golden Fairground Ticket',
+        clue: 'Resting inside the lidded wooden apple barrel beside the Ring Toss booth.',
+        x: 975,
+        y: 1545,
+        scale: 1.32,
+        rotation: 8,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-ring-barrel',
+        layer: 'under-cover',
+      },
+      {
+        id: 'brass-bell',
+        name: 'Brass Fairground Bell',
+        clue: 'Buried gently inside a loose mound of straw on the lower-left hay bale.',
+        x: 515,
+        y: 2245,
+        scale: 1.34,
+        rotation: -6,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-hay-bundle',
+        layer: 'under-cover',
+      },
+
+      // Tier 3 (Hard — +3 small subtle keepsakes = 15 total + ink silhouettes)
+      {
+        id: 'candy-floss',
+        name: 'Spun Cotton Candy',
+        clue: 'A puffy terracotta-and-cream sugar cloud cone resting beside the popcorn cart wheel.',
+        x: 1662,
+        y: 2040,
+        scale: 1.15,
+        rotation: 14,
+        hitRadius: 56,
+        tier: 3,
+        layer: 'foreground',
+      },
+      {
+        id: 'brass-megaphone',
+        name: 'Brass Announcer Megaphone',
+        clue: 'A tiny vintage brass barker’s horn resting on the wooden Ticket Booth ledge.',
+        x: 668,
+        y: 1212,
+        scale: 1.16,
+        rotation: -12,
+        hitRadius: 54,
+        tier: 3,
+        layer: 'courtyard',
+      },
+      {
+        id: 'star-bunting',
+        name: 'Golden Star Pennant',
+        clue: 'A small ochre star keepsake hung along the festive garland near the carousel.',
+        x: 980,
+        y: 995,
+        scale: 1.18,
+        rotation: 6,
+        hitRadius: 56,
+        tier: 3,
+        layer: 'midground',
+      },
+    ],
+    coverProps: [
+      {
+        id: 'cover-prize-tent',
+        name: 'Striped Tent Curtain',
+        actionHint: 'Tap to part the tent curtain',
+        x: 310,
+        y: 1265,
+        scale: 1.48,
+        hitRadius: 78,
+        revealsItemId: 'fair-prize-bear',
+        soundType: 'curtain',
+      },
+      {
+        id: 'cover-ring-barrel',
+        name: 'Wooden Barrel Lid',
+        actionHint: 'Tap to lift the barrel lid',
+        x: 975,
+        y: 1545,
+        scale: 1.36,
+        hitRadius: 72,
+        revealsItemId: 'golden-ticket',
+        soundType: 'trunk',
+      },
+      {
+        id: 'cover-hay-bundle',
+        name: 'Loose Golden Hay Mound',
+        actionHint: 'Tap to rustle the golden hay',
+        x: 515,
+        y: 2245,
+        scale: 1.46,
+        hitRadius: 76,
+        revealsItemId: 'brass-bell',
+        soundType: 'leaves',
+      },
+    ],
+  },
 };
 
 export function getItemsForScene(
@@ -658,5 +927,6 @@ export function getNextDifficulty(difficulty: DifficultyLevel): DifficultyLevel 
 }
 
 export function getOtherSceneId(sceneId: SceneId): SceneId {
-  return sceneId === 'riverside' ? 'wizarding_room' : 'riverside';
+  const idx = SCENE_ORDER.indexOf(sceneId);
+  return SCENE_ORDER[(idx + 1) % SCENE_ORDER.length];
 }
