@@ -49,10 +49,8 @@ interface CameraTween {
   duration: number;
 }
 
-const WORLD_W = 1600;
-const WORLD_H = 1200;
 const MIN_ZOOM = 1.0;
-const MAX_ZOOM = 2.5;
+const MAX_ZOOM = 3.0;
 const PAN_THRESHOLD_PX = 8;
 
 function clamp(val: number, min: number, max: number) {
@@ -138,25 +136,28 @@ export default function App() {
   const effectIdRef = useRef(1);
   const hintTimeoutRef = useRef<number | null>(null);
 
+  const worldW = activeScene.worldWidth;
+  const worldH = activeScene.worldHeight;
+
   const getBaseScale = useCallback(() => {
     const { width, height } = stageSizeRef.current;
-    return Math.max(width / WORLD_W, height / WORLD_H);
-  }, []);
+    return Math.max(width / worldW, height / worldH);
+  }, [worldH, worldW]);
 
   const clampCamera = useCallback(
     (tx: number, ty: number, zoom: number): CameraState => {
       const clampedZoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
       const effScale = getBaseScale() * clampedZoom;
       const { width, height } = stageSizeRef.current;
-      const minX = Math.min(0, width - WORLD_W * effScale);
-      const minY = Math.min(0, height - WORLD_H * effScale);
+      const minX = Math.min(0, width - worldW * effScale);
+      const minY = Math.min(0, height - worldH * effScale);
       return {
         tx: clamp(tx, minX, 0),
         ty: clamp(ty, minY, 0),
         zoom: clampedZoom,
       };
     },
-    [getBaseScale]
+    [getBaseScale, worldH, worldW]
   );
 
   const applyCameraTransform = useCallback(
@@ -830,8 +831,8 @@ export default function App() {
           ref={worldLayerRef}
           className="absolute left-0 top-0 will-change-transform"
           style={{
-            width: WORLD_W,
-            height: WORLD_H,
+            width: worldW,
+            height: worldH,
             transformOrigin: '0 0',
           }}
         >
