@@ -1,5 +1,5 @@
-export type SceneId = 'riverside' | 'wizarding_room' | 'fun_fair';
-export const SCENE_ORDER: SceneId[] = ['riverside', 'wizarding_room', 'fun_fair'];
+export type SceneId = 'riverside' | 'wizarding_room' | 'fun_fair' | 'street_market';
+export const SCENE_ORDER: SceneId[] = ['riverside', 'wizarding_room', 'fun_fair', 'street_market'];
 export type DifficultyLevel = 'easy' | 'medium' | 'hard';
 export type ProgressKey = `${SceneId}:${DifficultyLevel}`;
 
@@ -101,7 +101,23 @@ export type ItemId =
   | 'brass-bell'
   | 'candy-floss'
   | 'brass-megaphone'
-  | 'star-bunting';
+  | 'star-bunting'
+  // Autumn Street Market — 15-Item Tiered Catalogue
+  | 'bakery-baguettes'
+  | 'street-clock'
+  | 'market-bicycle'
+  | 'brass-scale'
+  | 'cheese-wheel'
+  | 'sleeping-tabby'
+  | 'books-teapot'
+  | 'copper-kettle'
+  | 'lavender-sprig'
+  | 'golden-pretzel'
+  | 'honey-dipper'
+  | 'coin-pouch'
+  | 'sunflower-brooch'
+  | 'cinnamon-bundle'
+  | 'feather-bookmark';
 
 export type CoverPropId =
   // Autumn Riverside Interactive Cover Props
@@ -115,7 +131,11 @@ export type CoverPropId =
   // Autumn Fun Fair Interactive Cover Props
   | 'cover-prize-tent'
   | 'cover-ring-barrel'
-  | 'cover-hay-bundle';
+  | 'cover-hay-bundle'
+  // Autumn Street Market Interactive Cover Props
+  | 'cover-bread-cloth'
+  | 'cover-wicker-lid'
+  | 'cover-market-parcel';
 
 export type CoverSoundType = 'leaves' | 'wicker' | 'tarp' | 'trunk' | 'herbs' | 'books' | 'curtain';
 
@@ -903,6 +923,254 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
         hitRadius: 76,
         revealsItemId: 'brass-bell',
         soundType: 'leaves',
+      },
+    ],
+  },
+
+  street_market: {
+    id: 'street_market',
+    title: 'Autumn Street Market',
+    shortTitle: 'Street Market',
+    subtitle: 'Cobblestone Lane',
+    postcardTag: 'Market Lane Keepsake',
+    completionHeading: 'Market Treasures Found!',
+    completionBody:
+      'Warm cinnamon cider steams by the cobblestones while fresh loaves, wildflowers, and artisan honey fill the golden autumn lane.',
+    imageUrl: '/assets/aistudio/street_market_sharp.webp',
+    worldWidth: 1792,
+    worldHeight: 2400,
+    defaultFocus: { x: 896, y: 1260 },
+    items: [
+      // Tier 1 (Easy — 8 focal treasures in plain sight)
+      {
+        id: 'bakery-baguettes',
+        name: 'Golden Baguettes',
+        clue: 'Three crusty golden loaves standing tall in the left Bakery display tray.',
+        x: 310,
+        y: 845,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 70,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'street-clock',
+        name: 'Wrought-Iron Street Clock',
+        clue: 'A vintage Roman-numeral street clock standing beside the flower stall.',
+        x: 1660,
+        y: 725,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 74,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'midground',
+      },
+      {
+        id: 'market-bicycle',
+        name: 'Vintage Market Bicycle',
+        clue: 'A chestnut bicycle with a woven bread basket parked on the cobblestone curve.',
+        x: 785,
+        y: 1085,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 84,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'courtyard',
+      },
+      {
+        id: 'brass-scale',
+        name: 'Hanging Brass Scale',
+        clue: 'A gleaming produce balance scale suspended beneath the Fresh Fruit awning.',
+        x: 482,
+        y: 1320,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 62,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'courtyard',
+      },
+      {
+        id: 'cheese-wheel',
+        name: 'Artisan Cheese Wheel',
+        clue: 'A sliced golden wheel of cheese resting on parchment at the Honey & Cheese stall.',
+        x: 1495,
+        y: 1505,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 68,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'courtyard',
+      },
+      {
+        id: 'sleeping-tabby',
+        name: 'Napping Tabby Cat',
+        clue: 'A cozy striped ginger cat curled up asleep beside the Honey & Cheese stall.',
+        x: 1278,
+        y: 1655,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 70,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'courtyard',
+      },
+      {
+        id: 'books-teapot',
+        name: 'Ceramic Story Teapot',
+        clue: 'A cream porcelain teapot perched beside an open book on the Books stall counter.',
+        x: 525,
+        y: 2010,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 62,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+      {
+        id: 'copper-kettle',
+        name: 'Steaming Copper Kettle',
+        clue: 'A burnished copper cider kettle puffing warm steam atop the Hot Cider cart.',
+        x: 1425,
+        y: 1995,
+        scale: 1,
+        rotation: 0,
+        hitRadius: 68,
+        tier: 1,
+        embeddedInArtwork: true,
+        layer: 'foreground',
+      },
+
+      // Tier 2 (Medium — +4 items: 1 tucked keepsake + 3 interactive cover secrets)
+      {
+        id: 'lavender-sprig',
+        name: 'Tied Lavender Bundle',
+        clue: 'A fragrant sprig of dried purple lavender resting on the cobblestones near the flower pots.',
+        x: 1350,
+        y: 1055,
+        scale: 1.2,
+        rotation: -18,
+        hitRadius: 58,
+        tier: 2,
+        layer: 'courtyard',
+      },
+      {
+        id: 'golden-pretzel',
+        name: 'Warm Bakery Pretzel',
+        clue: 'Tucked snugly beneath a checkered linen bread cloth beside the Bakery counter.',
+        x: 565,
+        y: 995,
+        scale: 1.32,
+        rotation: -6,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-bread-cloth',
+        layer: 'under-cover',
+      },
+      {
+        id: 'honey-dipper',
+        name: 'Wooden Honey Dipper',
+        clue: 'Hidden inside a lidded wicker market basket beside the Honey & Cheese stall.',
+        x: 1635,
+        y: 1665,
+        scale: 1.34,
+        rotation: 12,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-wicker-lid',
+        layer: 'under-cover',
+      },
+      {
+        id: 'coin-pouch',
+        name: 'Market Coin Pouch',
+        clue: 'Wrapped inside a twine-tied parcel resting on the cobblestones near the Books stall.',
+        x: 685,
+        y: 2215,
+        scale: 1.32,
+        rotation: -8,
+        hitRadius: 58,
+        tier: 2,
+        coverPropId: 'cover-market-parcel',
+        layer: 'under-cover',
+      },
+
+      // Tier 3 (Hard — +3 small subtle keepsakes = 15 total + ink silhouettes)
+      {
+        id: 'sunflower-brooch',
+        name: 'Golden Sunflower Brooch',
+        clue: 'A small enamel sunflower pin nestled along the wooden bench of the flower stall.',
+        x: 1388,
+        y: 938,
+        scale: 1.08,
+        rotation: 14,
+        hitRadius: 54,
+        tier: 3,
+        layer: 'midground',
+      },
+      {
+        id: 'cinnamon-bundle',
+        name: 'Spiced Cinnamon Sticks',
+        clue: 'A tiny bundle of rolled cinnamon sticks tied with twine near the Hot Cider cart wheel.',
+        x: 1300,
+        y: 2275,
+        scale: 1.14,
+        rotation: -16,
+        hitRadius: 56,
+        tier: 3,
+        layer: 'foreground',
+      },
+      {
+        id: 'feather-bookmark',
+        name: 'Gilded Tassel Bookmark',
+        clue: 'A slender slate-and-ochre bookmark slipped beside the lower-left book crate.',
+        x: 428,
+        y: 2275,
+        scale: 1.14,
+        rotation: 20,
+        hitRadius: 56,
+        tier: 3,
+        layer: 'foreground',
+      },
+    ],
+    coverProps: [
+      {
+        id: 'cover-bread-cloth',
+        name: 'Checkered Bakery Cloth',
+        actionHint: 'Tap to lift the bread cloth',
+        x: 565,
+        y: 995,
+        scale: 1.38,
+        hitRadius: 74,
+        revealsItemId: 'golden-pretzel',
+        soundType: 'tarp',
+      },
+      {
+        id: 'cover-wicker-lid',
+        name: 'Woven Basket Lid',
+        actionHint: 'Tap to open the wicker lid',
+        x: 1635,
+        y: 1665,
+        scale: 1.38,
+        hitRadius: 74,
+        revealsItemId: 'honey-dipper',
+        soundType: 'wicker',
+      },
+      {
+        id: 'cover-market-parcel',
+        name: 'Twine-Tied Market Parcel',
+        actionHint: 'Tap to untie the market parcel',
+        x: 685,
+        y: 2215,
+        scale: 1.4,
+        hitRadius: 74,
+        revealsItemId: 'coin-pouch',
+        soundType: 'books',
       },
     ],
   },

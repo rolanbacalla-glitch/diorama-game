@@ -45,6 +45,72 @@ body,
   scrollbar-width: none;
 }
 
+/* Viewport-aware checklist tray: 1-row on mobile portrait & landscape; 2-row on tall tablet/desktop */
+.tray-tiles-grid {
+  grid-template-rows: repeat(1, minmax(0, 1fr));
+}
+
+.tray-pill-shell {
+  height: 54px;
+  min-width: 74px;
+  flex-direction: row;
+  gap: 6px;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.tray-pill-divider {
+  display: none;
+}
+
+.tray-pill-slash {
+  display: inline;
+}
+
+.tray-pill-dots {
+  display: none;
+}
+
+.tray-pill-counts {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+}
+
+@media (min-width: 640px) and (min-height: 700px) {
+  .tray-tiles-grid {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .tray-pill-shell {
+    height: 120px;
+    width: 58px;
+    min-width: 58px;
+    flex-direction: column;
+    gap: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .tray-pill-divider {
+    display: block;
+  }
+
+  .tray-pill-slash {
+    display: none;
+  }
+
+  .tray-pill-dots {
+    display: flex;
+  }
+
+  .tray-pill-counts {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
 /* Linen weave texture for stitched tiles */
 .linen-patch {
   background-color: #FFFBF5;

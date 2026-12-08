@@ -50,30 +50,37 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [onStart]);
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col items-center justify-between px-4 py-6 sm:py-8 pointer-events-none">
+    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain">
       {/* Gentle top/bottom vignettes for crisp legibility */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[48%] bg-gradient-to-b from-[#FDF6EC]/95 via-[#FDF6EC]/62 to-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#FDF6EC]/95 via-[#FDF6EC]/62 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#2B1D14]/52 via-[#2B1D14]/18 to-transparent"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#2B1D14]/52 via-[#2B1D14]/18 to-transparent"
       />
 
-      {/* Bespoke Inline SVG Title Lockup */}
-      <motion.div
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 mt-1 flex flex-col items-center text-center"
+      <div
+        className="relative z-10 flex min-h-full flex-col items-center justify-between gap-3 px-3 sm:px-4"
+        style={{
+          paddingTop: 'max(env(safe-area-inset-top, 0px), 12px)',
+          paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
+        }}
       >
-        <svg
-          viewBox="0 0 360 128"
-          className="w-[288px] sm:w-[356px] drop-shadow-[0_3px_0_rgba(253,246,236,0.9)]"
-          role="img"
-          aria-label="Autumn Haven: Hidden Tales"
+        {/* Bespoke Inline SVG Title Lockup */}
+        <motion.div
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 mt-0.5 flex shrink-0 flex-col items-center text-center"
         >
+          <svg
+            viewBox="0 0 360 128"
+            className="w-[244px] sm:w-[348px] drop-shadow-[0_3px_0_rgba(253,246,236,0.9)]"
+            role="img"
+            aria-label="Autumn Haven: Hidden Tales"
+          >
           <path
             d="M42,24 Q180,4 318,24"
             fill="none"
@@ -133,11 +140,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
-          {/* 3-Diorama Switcher */}
+          {/* 4-Diorama Switcher (balanced 2x2 grid) */}
           <div
             role="radiogroup"
             aria-label="Choose diorama scene"
-            className="mb-2.5 grid grid-cols-3 gap-1 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
+            className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
             {SCENE_ORDER.map((sid) => {
               const isSelected = sceneId === sid;
@@ -236,11 +243,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </button>
 
           {/* Single flat control-hint line */}
-          <p className="mt-2 text-center text-[11.5px] font-semibold text-[#2B1D14]/68">
+          <p className="mt-2 text-center text-[11px] font-semibold text-[#2B1D14]/68 sm:text-[11.5px]">
             Drag to pan · Pinch or scroll to zoom · Hold any tile for a clue
           </p>
         </div>
       </motion.div>
+      </div>
     </div>
   );
 };
@@ -285,7 +293,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             exit={{ scale: 0.9, opacity: 0, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[304px] rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 text-center shadow-[0_14px_34px_rgba(43,29,20,0.32),0_3px_0_#2B1D14]"
+            className="relative max-h-[calc(100dvh-28px)] w-full max-w-[304px] overflow-y-auto overscroll-contain rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-4 sm:p-5 text-center shadow-[0_14px_34px_rgba(43,29,20,0.32),0_3px_0_#2B1D14]"
           >
             <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
               <svg
@@ -315,6 +323,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 ? 'Hidden somewhere along the riverside'
                 : sceneId === 'fun_fair'
                 ? 'Hidden somewhere around the autumn fun fair'
+                : sceneId === 'street_market'
+                ? 'Hidden somewhere along the autumn street market'
                 : 'Hidden inside the common room & apothecary'}
             </p>
 
@@ -406,7 +416,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* Diorama Switcher */}
           <div className="mb-4">
             <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {SCENE_ORDER.map((sid) => {
                 const cfg = SCENES_MANIFEST[sid];
                 const isSelected = sceneId === sid;
@@ -644,6 +654,13 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                   stroke="#2B1D14"
                   strokeWidth="1.5"
                 />
+              ) : sceneId === 'street_market' ? (
+                <polygon
+                  points="0,-10 9,0 0,10 -9,0"
+                  fill={idx % 3 === 0 ? '#3E7B8C' : mote.color}
+                  stroke="#2B1D14"
+                  strokeWidth="1.5"
+                />
               ) : (
                 <path
                   d="M0,-11 L2.8,-2.8 L11,0 L2.8,2.8 L0,11 L-2.8,2.8 L-11,0 L-2.8,-2.8 Z"
@@ -662,7 +679,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-[392px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14]"
+        className="relative z-10 max-h-[calc(100dvh-28px)] w-full max-w-[392px] overflow-y-auto overscroll-contain rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-4 sm:p-5 shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14]"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27] p-4">
           <div className="mb-3 flex items-start justify-between gap-3">
@@ -701,6 +718,23 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                       d="M14,4.5 L14,20.5 M6,12.5 L22,12.5 M10,24 L14,14 L18,24"
                       stroke="#2B1D14"
                       strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </>
+                ) : sceneId === 'street_market' ? (
+                  <>
+                    <path
+                      d="M4,12 L7,5 L21,5 L24,12 Z"
+                      fill="#FDF6EC"
+                      stroke="#2B1D14"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M7,13 L7,23 L21,23 L21,13 M5,23 L23,23"
+                      fill="none"
+                      stroke="#2B1D14"
+                      strokeWidth="1.8"
                       strokeLinecap="round"
                     />
                   </>
@@ -894,6 +928,13 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
                   stroke="#2B1D14"
                   strokeWidth="1.2"
                 />
+              ) : sceneId === 'street_market' ? (
+                <polygon
+                  points="0,-6 5,0 0,6 -5,0"
+                  fill={mote.color}
+                  stroke="#2B1D14"
+                  strokeWidth="1.2"
+                />
               ) : (
                 <circle
                   cx="0"
@@ -987,6 +1028,13 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
           ) : sceneId === 'fun_fair' ? (
             <polygon
               points="-11,-9 11,-9 0,13"
+              fill="#E8A838"
+              stroke="#2B1D14"
+              strokeWidth="1.8"
+            />
+          ) : sceneId === 'street_market' ? (
+            <polygon
+              points="0,-13 11,0 0,13 -11,0"
               fill="#E8A838"
               stroke="#2B1D14"
               strokeWidth="1.8"

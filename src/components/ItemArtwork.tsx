@@ -985,6 +985,293 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
           />
         </g>
       );
+
+    /* ==================== AUTUMN STREET MARKET ITEMS ==================== */
+
+    /* S1. Golden Baguettes */
+    case 'bakery-baguettes':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(-16) translate(-9, 1)">
+            <rect x="-5.5" y="-21" width="11" height="42" rx="5.5" fill={OCHRE} />
+            <path d="M-3,-12 L3,-8 M-3,-2 L3,2 M-3,8 L3,12" strokeWidth="1.4" />
+          </g>
+          <g transform="rotate(0) translate(0, -2)">
+            <rect x="-5.8" y="-22" width="11.6" height="44" rx="5.8" fill={AMBER} />
+            <path d="M-3,-12 L3,-8 M-3,-2 L3,2 M-3,8 L3,12" strokeWidth="1.4" />
+          </g>
+          <g transform="rotate(14) translate(9, 2)">
+            <rect x="-5.5" y="-20" width="11" height="40" rx="5.5" fill={OCHRE} />
+            <path d="M-3,-11 L3,-7 M-3,-1 L3,3 M-3,9 L3,13" strokeWidth="1.4" />
+          </g>
+        </g>
+      );
+
+    /* S2. Wrought-Iron Street Clock */
+    case 'street-clock':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="-3" y="13" width="6" height="11" rx="2" fill="#5D6466" />
+          <circle cx="0" cy="-3" r="18" fill="#5D6466" />
+          <circle cx="0" cy="-3" r="14" fill={CREAM} />
+          {/* Clock ticks */}
+          <line x1="0" y1="-14" x2="0" y2="-11.5" strokeWidth="1.5" />
+          <line x1="0" y1="8" x2="0" y2="5.5" strokeWidth="1.5" />
+          <line x1="-11" y1="-3" x2="-8.5" y2="-3" strokeWidth="1.5" />
+          <line x1="11" y1="-3" x2="8.5" y2="-3" strokeWidth="1.5" />
+          {/* Clock hands */}
+          <line x1="0" y1="-3" x2="-6" y2="-8" strokeWidth="2.1" />
+          <line x1="0" y1="-3" x2="0" y2="-11" strokeWidth="1.8" />
+          <circle cx="0" cy="-3" r="2" fill={OCHRE} />
+        </g>
+      );
+
+    /* S3. Vintage Market Bicycle */
+    case 'market-bicycle':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {/* Wheels */}
+          <circle cx="-15" cy="9" r="9.5" fill="none" strokeWidth="2.3" />
+          <circle cx="15" cy="9" r="9.5" fill="none" strokeWidth="2.3" />
+          <circle cx="-15" cy="9" r="2" fill={OCHRE} />
+          <circle cx="15" cy="9" r="2" fill={OCHRE} />
+          {/* Frame */}
+          <path d="M-15,9 L-5,-5 L11,-4 L15,9 M-5,-5 L2,9 L15,9" fill="none" stroke={RUST} strokeWidth="2.4" />
+          {/* Handlebar & saddle */}
+          <path d="M-7,-12 L-1,-11 L-5,-5" fill="none" strokeWidth="2" />
+          <path d="M8,-7 L15,-7" strokeWidth="2.6" />
+          {/* Front wicker basket */}
+          <path d="M-21,-13 L-9,-13 L-11,-3 L-19,-3 Z" fill={OCHRE} />
+        </g>
+      );
+
+    /* S4. Hanging Brass Scale */
+    case 'brass-scale':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="0" cy="-19" r="3.2" fill={OCHRE} />
+          <line x1="0" y1="-15.8" x2="0" y2="-11" strokeWidth="2" />
+          {/* Chains */}
+          <line x1="0" y1="-11" x2="-15" y2="8" strokeWidth="1.7" />
+          <line x1="0" y1="-11" x2="0" y2="8" strokeWidth="1.5" />
+          <line x1="0" y1="-11" x2="15" y2="8" strokeWidth="1.7" />
+          {/* Brass weighing pan */}
+          <path d="M-19,8 C-16,19 16,19 19,8 Z" fill={OCHRE} />
+          <ellipse cx="0" cy="8" rx="19" ry="4" fill="#F2C864" />
+        </g>
+      );
+
+    /* S5. Artisan Cheese Wheel */
+    case 'cheese-wheel':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="16" rx="22" ry="5" fill="rgba(43,29,20,0.18)" stroke="none" />}
+          {/* Back cheese wheel body */}
+          <path d="M-21,-2 L-21,10 C-21,16 21,16 21,10 L21,-2 Z" fill={AMBER} />
+          <ellipse cx="0" cy="-2" rx="21" ry="10" fill={OCHRE} />
+          {/* Cut wedge missing / slice accent */}
+          <path d="M0,-2 L16,-9 L16,5 L0,11 Z" fill="#F6D572" />
+          {/* Cheese holes */}
+          <circle cx="-9" cy="6" r="2.2" fill={AMBER} strokeWidth="1.2" />
+          <circle cx="7" cy="4" r="1.9" fill={AMBER} strokeWidth="1.2" />
+          <circle cx="-6" cy="-4" r="1.7" fill={AMBER} strokeWidth="1.2" />
+        </g>
+      );
+
+    /* S6. Napping Tabby Cat */
+    case 'sleeping-tabby':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Curled ginger body */}
+          <ellipse cx="2" cy="6" rx="20" ry="12" fill={AMBER} />
+          {/* Tabby stripes */}
+          <path d="M-2,-4 Q4,2 0,8 M6,-5 Q12,2 8,9 M13,-2 Q17,3 14,8" fill="none" stroke={RUST} strokeWidth="2.2" />
+          {/* Curled tail */}
+          <path d="M18,12 C23,16 14,20 4,18" fill="none" stroke={AMBER} strokeWidth="4.5" />
+          <path d="M18,12 C23,16 14,20 4,18" fill="none" stroke={INK} strokeWidth="1.7" />
+          {/* Cat head & ears */}
+          <circle cx="-11" cy="3" r="10.5" fill="#EA8D3B" />
+          <polygon points="-19,-3 -17,-12 -11,-6" fill="#EA8D3B" />
+          <polygon points="-3,-3 -5,-12 -11,-6" fill="#EA8D3B" />
+          {/* Sleeping closed eyes & tiny smile */}
+          <path d="M-16,3 Q-14,5 -12,3 M-9,3 Q-7,5 -5,3" fill="none" strokeWidth="1.6" />
+          <ellipse cx="-11" cy="7.5" rx="4.5" ry="2.5" fill={CREAM} stroke="none" />
+        </g>
+      );
+
+    /* S7. Ceramic Story Teapot */
+    case 'books-teapot':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Spout */}
+          <path d="M-14,4 C-22,2 -23,-6 -19,-9 C-16,-7 -16,-2 -12,-1 Z" fill={CREAM} />
+          {/* Handle */}
+          <path d="M13,-5 C23,-6 23,10 12,10" fill="none" strokeWidth="3.6" />
+          <path d="M13,-5 C23,-6 23,10 12,10" fill="none" stroke={CREAM} strokeWidth="1.4" />
+          {/* Teapot belly */}
+          <ellipse cx="0" cy="4" rx="15" ry="13" fill={CREAM} />
+          <path d="M-13,4 Q0,9 13,4" fill="none" stroke={SLATE} strokeWidth="1.8" />
+          {/* Lid & finial knob */}
+          <ellipse cx="0" cy="-8" rx="9" ry="3.5" fill="#EFE4D2" />
+          <circle cx="0" cy="-13" r="3" fill={OCHRE} />
+        </g>
+      );
+
+    /* S8. Steaming Copper Kettle */
+    case 'copper-kettle':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Warm steam curls */}
+          <path d="M-18,-13 Q-22,-19 -17,-23 M-13,-16 Q-15,-21 -11,-24" fill="none" stroke={CREAM} strokeWidth="2.2" />
+          {/* Arched handle */}
+          <path d="M-11,-5 C-11,-20 11,-20 11,-5" fill="none" strokeWidth="3" />
+          {/* Spout */}
+          <path d="M-14,4 C-22,1 -22,-7 -18,-9 C-16,-6 -15,-2 -12,0 Z" fill={AMBER} />
+          {/* Kettle body */}
+          <path d="M-15,12 C-17,-2 -10,-9 0,-9 C10,-9 17,-2 15,12 C10,16 -10,16 -15,12 Z" fill={AMBER} />
+          <path d="M-7,1 C-7,-4 -2,-6 2,-5" fill="none" stroke="#F6C88A" strokeWidth="2" />
+          {/* Lid knob */}
+          <ellipse cx="0" cy="-9" rx="7" ry="2.8" fill={RUST} />
+          <circle cx="0" cy="-13" r="2.5" fill={OCHRE} />
+        </g>
+      );
+
+    /* S9. Tied Lavender Bundle */
+    case 'lavender-sprig':
+      return (
+        <g stroke={INK} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="18" rx="15" ry="4" fill="rgba(43,29,20,0.18)" stroke="none" />}
+          {/* Stems */}
+          <line x1="-8" y1="18" x2="5" y2="-15" stroke="#536340" strokeWidth="2.2" />
+          <line x1="-2" y1="19" x2="0" y2="-17" stroke="#536340" strokeWidth="2.2" />
+          <line x1="5" y1="18" x2="-6" y2="-14" stroke="#536340" strokeWidth="2.2" />
+          {/* Lavender blossom clusters */}
+          <ellipse cx="-6" cy="-12" rx="4.5" ry="8" fill="#8C74A3" transform="rotate(-15 -6 -12)" />
+          <ellipse cx="0" cy="-15" rx="4.5" ry="8.5" fill="#9D85B5" />
+          <ellipse cx="6" cy="-11" rx="4.5" ry="8" fill="#7C6494" transform="rotate(16 6 -11)" />
+          {/* Terracotta twine bow */}
+          <rect x="-7" y="4" width="14" height="5" rx="2" fill={RUST} />
+        </g>
+      );
+
+    /* S10. Warm Bakery Pretzel */
+    case 'golden-pretzel':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="17" rx="18" ry="4.5" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Outer braided pretzel loop */}
+          <path
+            d="M0,-16 C-16,-16 -22,-4 -15,7 C-10,14 0,14 0,14 C0,14 10,14 15,7 C22,-4 16,-16 0,-16 Z"
+            fill="none"
+            stroke={INK}
+            strokeWidth="10"
+          />
+          <path
+            d="M0,-16 C-16,-16 -22,-4 -15,7 C-10,14 0,14 0,14 C0,14 10,14 15,7 C22,-4 16,-16 0,-16 Z"
+            fill="none"
+            stroke={AMBER}
+            strokeWidth="6.2"
+          />
+          {/* Crossed twist arms */}
+          <path d="M-12,9 L11,-9 M12,9 L-11,-9" stroke={INK} strokeWidth="8.5" />
+          <path d="M-12,9 L11,-9 M12,9 L-11,-9" stroke={OCHRE} strokeWidth="4.8" />
+          {/* Coarse sea salt crystals */}
+          <circle cx="-11" cy="-7" r="1.4" fill={CREAM} stroke="none" />
+          <circle cx="11" cy="-6" r="1.4" fill={CREAM} stroke="none" />
+          <circle cx="0" cy="12" r="1.5" fill={CREAM} stroke="none" />
+        </g>
+      );
+
+    /* S11. Wooden Honey Dipper */
+    case 'honey-dipper':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(-38)">
+            {/* Long turned wooden handle */}
+            <rect x="-24" y="-2.6" width="32" height="5.2" rx="2.6" fill="#C48B50" />
+            {/* Ribbed honey dipper head */}
+            <ellipse cx="13" cy="0" rx="10" ry="7.5" fill="#B57B42" />
+            <line x1="8" y1="-6.5" x2="8" y2="6.5" strokeWidth="1.6" />
+            <line x1="13" y1="-7.3" x2="13" y2="7.3" strokeWidth="1.6" />
+            <line x1="18" y1="-6.5" x2="18" y2="6.5" strokeWidth="1.6" />
+            {/* Dripping golden honey drop */}
+            <path d="M12,6 C12,13 15,17 17,17 C19,17 21,13 18,6 Z" fill={OCHRE} />
+          </g>
+        </g>
+      );
+
+    /* S12. Market Coin Pouch */
+    case 'coin-pouch':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="18" rx="16" ry="4" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Ruffled drawstring top */}
+          <path d="M-8,-17 L-5,-9 L5,-9 L8,-17 L3,-14 L0,-18 L-3,-14 Z" fill={RUST} />
+          {/* Plump stitched leather pouch body */}
+          <path d="M-7,-9 C-18,-2 -19,15 -9,17 L9,17 C19,15 18,-2 7,-9 Z" fill={RUST} />
+          {/* Drawstring cord */}
+          <rect x="-9" y="-10" width="18" height="4" rx="2" fill={OCHRE} />
+          {/* Gleaming brass market coin emblem */}
+          <circle cx="0" cy="5" r="6" fill={OCHRE} />
+          <circle cx="0" cy="5" r="3" fill="none" strokeWidth="1.2" />
+        </g>
+      );
+
+    /* S13. Golden Sunflower Brooch */
+    case 'sunflower-brooch':
+      return (
+        <g stroke={INK} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+          {/* Petals */}
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-12"
+              rx="4.5"
+              ry="7.5"
+              fill={OCHRE}
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          {/* Center seed disk */}
+          <circle cx="0" cy="0" r="8" fill="#6E4427" />
+          <circle cx="-2.5" cy="-2" r="1.2" fill={OCHRE} stroke="none" />
+          <circle cx="2.5" cy="-1.5" r="1.2" fill={OCHRE} stroke="none" />
+          <circle cx="0" cy="2.5" r="1.2" fill={OCHRE} stroke="none" />
+        </g>
+      );
+
+    /* S14. Spiced Cinnamon Sticks */
+    case 'cinnamon-bundle':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(-24)">
+            <rect x="-17" y="-8.5" width="34" height="6" rx="3" fill="#9A5430" />
+            <rect x="-19" y="-3" width="38" height="6.5" rx="3.2" fill="#B5683D" />
+            <rect x="-16" y="3" width="33" height="6" rx="3" fill="#8C4927" />
+            {/* Cream butcher twine tie */}
+            <rect x="-4" y="-9.5" width="8" height="19.5" rx="2" fill={CREAM} />
+            <path d="M-2,-9.5 L-7,-15 M2,-9.5 L7,-15" stroke={RUST} strokeWidth="2.1" />
+          </g>
+        </g>
+      );
+
+    /* S15. Gilded Tassel Bookmark */
+    case 'feather-bookmark':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <g transform="rotate(14)">
+            {/* Bookmark ribbon card */}
+            <path d="M-9,-18 L9,-18 L9,14 L0,8 L-9,14 Z" fill={SLATE} />
+            <rect x="-5.5" y="-14" width="11" height="20" rx="1.5" fill="none" stroke={OCHRE} strokeWidth="1.4" />
+            <path d="M0,-8 L1.8,-4 L6,-3.5 L2.8,-0.8 L3.6,3.2 L0,1.2 L-3.6,3.2 L-2.8,-0.8 L-6,-3.5 L-1.8,-4 Z" fill={OCHRE} strokeWidth="1" />
+            {/* Silky tassel cord */}
+            <circle cx="0" cy="-18" r="2.2" fill={OCHRE} />
+            <path d="M0,-20 C2,-25 9,-24 10,-18" fill="none" stroke={AMBER} strokeWidth="2" />
+            <path d="M8,-18 L12,-18 L14,-11 L6,-11 Z" fill={AMBER} />
+          </g>
+        </g>
+      );
   }
 };
 
@@ -1301,6 +1588,85 @@ export const CoverPropArtwork: React.FC<CoverPropArtworkProps> = ({ id, isOpened
           <path d="M-40,14 C-36,-10 -14,-22 0,-20 C16,-22 36,-8 40,14 C22,20 -22,20 -40,14 Z" fill={OCHRE} />
           <path d="M-28,8 L-10,-8 M-14,12 L4,-10 M2,10 L18,-6 M14,12 L28,-2 M-22,2 L22,2" fill="none" stroke={RUST} strokeWidth="1.8" />
           <path d="M-4,-19 Q3,-26 10,-19 Q3,-14 -4,-19 Z" fill={AMBER} />
+        </g>
+      );
+
+    /* ==================== AUTUMN STREET MARKET COVER PROPS ==================== */
+
+    /* S-Cover 1. Checkered Bakery Cloth -> folds back to reveal Warm Bakery Pretzel */
+    case 'cover-bread-cloth':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {/* Open shallow bread tray */}
+            <ellipse cx="0" cy="4" rx="30" ry="14" fill="#C48B50" />
+            <ellipse cx="0" cy="4" rx="24" ry="10" fill="#8C592E" strokeWidth="1.3" />
+            {/* Folded checkered cloth tucked to the side */}
+            <g transform="translate(-28, -14) rotate(-22)">
+              <rect x="-15" y="-9" width="30" height="18" rx="3" fill={CREAM} />
+              <path d="M-15,-3 L15,-3 M-15,3 L15,3 M-5,-9 L-5,9 M5,-9 L5,9" stroke={RUST} strokeWidth="2.2" />
+              <rect x="-15" y="-9" width="30" height="18" rx="3" fill="none" />
+            </g>
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="14" rx="34" ry="10" fill="rgba(43,29,20,0.2)" stroke="none" />
+          {/* Draped warm checkered cloth over basket */}
+          <path d="M-32,8 C-28,-14 -14,-18 0,-18 C14,-18 28,-14 32,8 C18,16 -18,16 -32,8 Z" fill={CREAM} />
+          <path d="M-24,-6 L24,-6 M-28,2 L28,2 M-14,-16 L-16,12 M0,-18 L0,14 M14,-16 L16,12" stroke={RUST} strokeWidth="2.6" />
+          <path d="M-32,8 C-28,-14 -14,-18 0,-18 C14,-18 28,-14 32,8 C18,16 -18,16 -32,8 Z" fill="none" />
+        </g>
+      );
+
+    /* S-Cover 2. Woven Basket Lid -> lifts open to reveal Wooden Honey Dipper */
+    case 'cover-wicker-lid':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <ellipse cx="0" cy="2" rx="28" ry="12" fill="#5D3A21" />
+            <g transform="translate(28, -14) rotate(26)">
+              <ellipse cx="0" cy="0" rx="22" ry="9" fill="#D5A060" />
+              <path d="M-14,0 L14,0 M-8,-6 L-8,6 M8,-6 L8,6" strokeWidth="1.2" opacity="0.65" />
+              <circle cx="0" cy="-2" r="3" fill={RUST} />
+            </g>
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="2" rx="30" ry="13" fill="#D5A060" />
+          <ellipse cx="0" cy="1" rx="22" ry="8.5" fill="none" strokeWidth="1.3" opacity="0.65" />
+          <line x1="-26" y1="2" x2="26" y2="2" strokeWidth="1.3" opacity="0.6" />
+          <line x1="0" y1="-10" x2="0" y2="14" strokeWidth="1.3" opacity="0.6" />
+          {/* Woven loop pull */}
+          <path d="M-6,-2 C-6,-9 6,-9 6,-2" fill="none" stroke={RUST} strokeWidth="2.8" />
+        </g>
+      );
+
+    /* S-Cover 3. Twine-Tied Market Parcel -> opens to reveal Market Coin Pouch */
+    case 'cover-market-parcel':
+      if (isOpened) {
+        return (
+          <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {/* Unfolded brown kraft paper flaps */}
+            <path d="M-34,-8 L-10,-20 L12,-18 L34,-6 L26,18 L-28,18 Z" fill="#C99660" />
+            <path d="M-22,-6 L22,-6 L18,12 L-18,12 Z" fill="#A67442" strokeWidth="1.3" />
+          </g>
+        );
+      }
+      return (
+        <g className="anim-cover-wiggle" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          <ellipse cx="0" cy="18" rx="36" ry="9" fill="rgba(43,29,20,0.22)" stroke="none" />
+          {/* Wrapped brown craft paper parcel */}
+          <rect x="-30" y="-14" width="60" height="30" rx="5" fill="#D49E66" />
+          <line x1="-30" y1="1" x2="30" y2="1" stroke={SLATE} strokeWidth="3.2" />
+          <line x1="0" y1="-14" x2="0" y2="16" stroke={SLATE} strokeWidth="3.2" />
+          {/* Bow & paper tag */}
+          <ellipse cx="-6" cy="-2" rx="5" ry="3" fill={OCHRE} transform="rotate(-20 -6 -2)" />
+          <ellipse cx="6" cy="-2" rx="5" ry="3" fill={OCHRE} transform="rotate(20 6 -2)" />
+          <circle cx="0" cy="0" r="2.6" fill={RUST} />
         </g>
       );
   }

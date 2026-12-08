@@ -73,8 +73,8 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
     <header
       className="relative z-20 shrink-0 w-full border-b-2 border-[#2B1D14] bg-[#FDF6EC]/96 backdrop-blur-md shadow-[0_4px_14px_rgba(43,29,20,0.1)]"
       style={{
-        paddingTop: 'max(env(safe-area-inset-top, 0px), 10px)',
-        paddingBottom: '10px',
+        paddingTop: 'max(env(safe-area-inset-top, 0px), 8px)',
+        paddingBottom: '8px',
       }}
       aria-label="Hidden items checklist"
     >
@@ -96,17 +96,17 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
         </defs>
       </svg>
 
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 sm:px-4">
-        {/* Left Vertical Progress Pill (#E8A838 fill, #2B1D14 bold text, 12px radius) */}
+      <div className="mx-auto flex max-w-5xl items-center gap-2.5 px-2.5 sm:gap-3 sm:px-4">
+        {/* Progress Pill (#E8A838 fill, #2B1D14 bold text, compact on mobile, vertical on tall desktop) */}
         <div
-          className="flex h-[120px] w-[58px] shrink-0 flex-col items-center justify-center rounded-[12px] border-2 border-[#2B1D14] bg-[#E8A838] px-1.5 text-[#2B1D14] shadow-[0_2px_0_#2B1D14]"
+          className="tray-pill-shell flex shrink-0 items-center justify-center rounded-[12px] border-2 border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]"
           aria-live="polite"
           aria-label={`Level ${diffConfig.levelNumber} ${diffConfig.label}: Found ${foundCount} of ${totalCount} items`}
         >
           {/* Scene emblem crest */}
           <svg
             viewBox="0 0 28 28"
-            className="mb-1 h-5 w-5 shrink-0"
+            className="h-5 w-5 shrink-0 sm:mb-0.5"
             aria-hidden="true"
           >
             {sceneId === 'riverside' ? (
@@ -144,6 +144,30 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
                 />
                 <circle cx="14" cy="12.5" r="2.2" fill="#E8A838" stroke="#2B1D14" strokeWidth="1.4" />
               </>
+            ) : sceneId === 'street_market' ? (
+              <>
+                <path
+                  d="M4,12 L7,5 L21,5 L24,12 Z"
+                  fill="#FDF6EC"
+                  stroke="#2B1D14"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M4,12 C4,15 8,15 9,12 C10,15 13,15 14,12 C15,15 18,15 19,12 C20,15 24,15 24,12"
+                  fill="#FDF6EC"
+                  stroke="#2B1D14"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M7,14 L7,23 L21,23 L21,14 M5,23 L23,23"
+                  fill="none"
+                  stroke="#2B1D14"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </>
             ) : (
               <path
                 d="M14,3 L17,11 L25,14 L17,17 L14,25 L11,17 L3,14 L11,11 Z"
@@ -155,20 +179,28 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
             )}
           </svg>
 
-          <span className="tabular-nums text-[19px] font-extrabold leading-none">
-            {foundCount}
-          </span>
-          <span
-            className="my-1 block h-[1.5px] w-7 bg-[#2B1D14]/45"
-            aria-hidden="true"
-          />
-          <span className="tabular-nums text-[13.5px] font-bold leading-none opacity-85">
-            {totalCount}
-          </span>
+          <div className="tray-pill-counts">
+            <span className="tabular-nums text-[17px] font-extrabold leading-none sm:text-[19px]">
+              {foundCount}
+            </span>
+            <span
+              className="tray-pill-slash mx-0.5 text-[12px] font-bold opacity-60"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span
+              className="tray-pill-divider my-1 h-[1.5px] w-7 bg-[#2B1D14]/45"
+              aria-hidden="true"
+            />
+            <span className="tabular-nums text-[13px] font-bold leading-none opacity-85 sm:text-[13.5px]">
+              {totalCount}
+            </span>
+          </div>
 
-          {/* Difficulty Tier Dots (1 = Cozy, 2 = Explorer, 3 = Master) */}
+          {/* Difficulty Tier Dots (shown in vertical pill on tall screens) */}
           <div
-            className="mt-1.5 flex items-center gap-[3px]"
+            className="tray-pill-dots mt-1.5 items-center gap-[3px]"
             aria-hidden="true"
             title={`Level ${diffConfig.levelNumber}: ${diffConfig.label}`}
           >
@@ -183,9 +215,9 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
           </div>
         </div>
 
-        {/* Two-Row Horizontally Scrollable Stitched Linen Icon Tiles (56x56 touch targets) */}
+        {/* Horizontally Scrollable Stitched Linen Icon Tiles (1-row on mobile, 2-row on tall screens) */}
         <div
-          className="no-scrollbar grid flex-1 grid-flow-col grid-rows-2 gap-2 overflow-x-auto py-0.5 pr-2"
+          className="no-scrollbar tray-tiles-grid grid flex-1 grid-flow-col gap-2 overflow-x-auto py-0.5 pr-2"
           style={{ touchAction: 'pan-x' }}
         >
           {sortedItems.map((item) => {
@@ -216,7 +248,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
                     : `${item.name} — hold to inspect`
                 }
                 title="Hold to inspect"
-                className={`group relative flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[11px] border-[1.5px] border-[#2B1D14] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B27] ${
+                className={`group relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[11px] border-[1.5px] border-[#2B1D14] transition-transform duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B27] sm:h-[56px] sm:w-[56px] ${
                   isCollected
                     ? 'linen-patch-collected opacity-55'
                     : 'linen-patch shadow-[0_2px_0_rgba(43,29,20,0.16)]'
@@ -231,7 +263,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
                 {/* Crisp language-independent SVG pictogram (Ink Walnut silhouette on Master until found) */}
                 <svg
                   viewBox="-31 -31 62 62"
-                  className="relative z-10 h-[42px] w-[42px] overflow-visible"
+                  className="relative z-10 h-[38px] w-[38px] overflow-visible sm:h-[42px] sm:w-[42px]"
                   style={
                     showSilhouette ? { filter: 'url(#ink-silhouette)' } : undefined
                   }

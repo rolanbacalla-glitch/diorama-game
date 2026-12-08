@@ -19,6 +19,7 @@ import { soundEngine } from './audio/soundEngine';
 import { HintTarget, VillageDiorama } from './components/VillageDiorama';
 import { WizardingDiorama } from './components/WizardingDiorama';
 import { FunFairDiorama } from './components/FunFairDiorama';
+import { StreetMarketDiorama } from './components/StreetMarketDiorama';
 import { ChecklistTray } from './components/ChecklistTray';
 import { ControlDock } from './components/ControlDock';
 import {
@@ -79,7 +80,7 @@ function createInitialProgress(): Record<ProgressKey, LevelProgress> {
 
 export default function App() {
   const [gameState, setGameState] = useState<GameState>('TITLE');
-  const [sceneId, setSceneId] = useState<SceneId>('fun_fair');
+  const [sceneId, setSceneId] = useState<SceneId>('street_market');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
   const [progressByKey, setProgressByKey] =
     useState<Record<ProgressKey, LevelProgress>>(createInitialProgress);
@@ -176,15 +177,16 @@ export default function App() {
       const clampedZoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
       const effScale = getBaseScale() * clampedZoom;
       const { width, height } = stageSizeRef.current;
+      const bottomClearance = gameState === 'PLAYING' ? 84 : 0;
       const minX = Math.min(0, width - worldW * effScale);
-      const minY = Math.min(0, height - worldH * effScale);
+      const minY = Math.min(0, height - bottomClearance - worldH * effScale);
       return {
         tx: clamp(tx, minX, 0),
         ty: clamp(ty, minY, 0),
         zoom: clampedZoom,
       };
     },
-    [getBaseScale, worldH, worldW]
+    [gameState, getBaseScale, worldH, worldW]
   );
 
   const applyCameraTransform = useCallback(
@@ -919,6 +921,8 @@ export default function App() {
             ? 'bg-[#E9C78A]'
             : sceneId === 'fun_fair'
             ? 'bg-[#E8BC73]'
+            : sceneId === 'street_market'
+            ? 'bg-[#E8BE78]'
             : 'bg-[#774829]'
         }`}
         style={{ touchAction: 'none' }}
@@ -953,8 +957,17 @@ export default function App() {
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
-          ) : (
+          ) : sceneId === 'fun_fair' ? (
             <FunFairDiorama
+              difficulty={difficulty}
+              collectedIds={activeCollectedIds}
+              openedCovers={openedCovers}
+              highContrastAssist={highContrastAssist}
+              hintTarget={hintTarget}
+              isCompleted={gameState === 'COMPLETED'}
+            />
+          ) : (
+            <StreetMarketDiorama
               difficulty={difficulty}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
@@ -1068,7 +1081,10 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4"
+          className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4"
+          style={{
+            bottom: 'calc(max(env(safe-area-inset-bottom, 0px), 14px) + 76px)',
+          }}
         >
           <div className="max-w-md rounded-2xl border-[1.5px] border-[#2B1D14] bg-[#FDF6EC]/95 px-4 py-2.5 text-center text-sm font-medium text-[#2B1D14] shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14] backdrop-blur-md">
             {aiHintText}
