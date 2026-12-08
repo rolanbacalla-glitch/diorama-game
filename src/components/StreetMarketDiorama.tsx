@@ -8,7 +8,6 @@ import {
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
-import { LivingDioramaLayer } from './LivingDioramaLayer';
 import { HintTarget } from './VillageDiorama';
 
 const CREAM = '#FDF6EC';
@@ -21,7 +20,6 @@ interface StreetMarketDioramaProps {
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
-  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
@@ -32,7 +30,6 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
   collectedIds,
   openedCovers,
   highContrastAssist,
-  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
@@ -235,9 +232,6 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
           />
         )}
       </svg>
-
-      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
-      <LivingDioramaLayer sceneId="street_market" enabled={livingAnimations} />
     </div>
   );
 };

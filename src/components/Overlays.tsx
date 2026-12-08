@@ -351,13 +351,11 @@ interface SettingsModalProps {
   difficulty: DifficultyLevel;
   roundNumber: number;
   completedKeys: Set<ProgressKey>;
-  livingAnimations: boolean;
   highContrastAssist: boolean;
   reducedMotion: boolean;
   onClose: () => void;
   onChangeScene: (sceneId: SceneId) => void;
   onChangeDifficulty: (difficulty: DifficultyLevel) => void;
-  onToggleLivingAnimations: () => void;
   onToggleHighContrast: () => void;
   onToggleReducedMotion: () => void;
   onShuffleNewMix: () => void;
@@ -370,13 +368,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   difficulty,
   roundNumber,
   completedKeys,
-  livingAnimations,
   highContrastAssist,
   reducedMotion,
   onClose,
   onChangeScene,
   onChangeDifficulty,
-  onToggleLivingAnimations,
   onToggleHighContrast,
   onToggleReducedMotion,
   onShuffleNewMix,
@@ -500,32 +496,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </p>
           </div>
 
-          {/* Living Scene & Accessibility Toggles */}
+          {/* Accessibility Toggles */}
           <div className="space-y-3 border-t border-[#2B1D14]/15 pt-3.5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[14px] font-bold text-[#2B1D14]">Living Diorama</p>
-                <p className="text-[12px] text-[#2B1D14]/70">
-                  Clouds, birds, embers & butterflies · Off for static mode
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={livingAnimations && !reducedMotion}
-                onClick={onToggleLivingAnimations}
-                className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
-                  livingAnimations && !reducedMotion ? 'bg-[#E8A838]' : 'bg-[#EFE5D6]'
-                }`}
-              >
-                <span
-                  className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
-                    livingAnimations && !reducedMotion ? 'translate-x-[25px]' : 'translate-x-[2px]'
-                  }`}
-                />
-              </button>
-            </div>
-
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[14px] font-bold text-[#2B1D14]">High-Contrast Assist</p>

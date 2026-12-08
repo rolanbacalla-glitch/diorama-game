@@ -8,7 +8,6 @@ import {
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
-import { LivingDioramaLayer } from './LivingDioramaLayer';
 
 const CREAM = '#FDF6EC';
 const AMBER = '#D96B27';
@@ -27,7 +26,6 @@ interface VillageDioramaProps {
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
-  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
@@ -38,7 +36,6 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
   collectedIds,
   openedCovers,
   highContrastAssist,
-  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
@@ -241,9 +238,6 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
           />
         )}
       </svg>
-
-      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
-      <LivingDioramaLayer sceneId="riverside" enabled={livingAnimations} />
     </div>
   );
 };

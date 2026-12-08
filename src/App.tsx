@@ -100,13 +100,6 @@ export default function App() {
     }
     return false;
   });
-  const [livingAnimations, setLivingAnimations] = useState(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return true;
-  });
-  const [isPageHidden, setIsPageHidden] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inspectedItem, setInspectedItem] = useState<HiddenItemDef | null>(null);
 
@@ -125,7 +118,6 @@ export default function App() {
   const currentProgress = progressByKey[activeKey];
   const activeItems = currentProgress.items;
   const activeRoundNumber = currentProgress.roundNumber;
-  const effectiveLivingAnimations = livingAnimations && !reducedMotion;
 
   const activeCollectedIds = currentProgress.collectedIds;
   const openedCovers = currentProgress.openedCovers;
@@ -258,15 +250,6 @@ export default function App() {
       img.decoding = 'async';
       img.src = SCENES_MANIFEST[sid].imageUrl;
     });
-  }, []);
-
-  // Automatically pause CSS animations when tab is hidden for 0% background CPU usage
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      setIsPageHidden(document.hidden);
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
   // Observe stage container size & maintain clean boundary clamping on resize
@@ -789,17 +772,6 @@ export default function App() {
     });
   }, []);
 
-  const handleToggleLivingAnimations = useCallback(() => {
-    soundEngine.playUiClick();
-    setLivingAnimations((prev) => {
-      const next = !prev;
-      if (next && reducedMotion) {
-        setReducedMotion(false);
-      }
-      return next;
-    });
-  }, [reducedMotion]);
-
   // Deal a brand-new shuffled mix of items & roaming hiding spots for any (scene, difficulty)
   const dealFreshRound = useCallback(
     (targetSceneId?: SceneId, targetDifficulty?: DifficultyLevel) => {
@@ -932,8 +904,6 @@ export default function App() {
           handleResetZoom();
         } else if (e.key === 'm' || e.key === 'M') {
           handleToggleAudio();
-        } else if (e.key === 'l' || e.key === 'L') {
-          handleToggleLivingAnimations();
         }
       }
     };
@@ -943,7 +913,6 @@ export default function App() {
     gameState,
     handleResetZoom,
     handleToggleAudio,
-    handleToggleLivingAnimations,
     inspectedItem,
     settingsOpen,
     triggerHint,
@@ -953,7 +922,7 @@ export default function App() {
     <div
       className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDF6EC] text-[#2B1D14] select-none ${
         reducedMotion ? 'reduced-motion' : ''
-      } ${isPageHidden ? 'page-hidden' : ''}`}
+      }`}
     >
       {/* Top Sticky Stitched Checklist Tray (visible during active play & completion) */}
       {gameState !== 'TITLE' && (
@@ -1007,7 +976,6 @@ export default function App() {
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
-              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
@@ -1018,7 +986,6 @@ export default function App() {
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
-              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
@@ -1029,7 +996,6 @@ export default function App() {
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
-              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
@@ -1040,7 +1006,6 @@ export default function App() {
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
-              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
@@ -1053,11 +1018,9 @@ export default function App() {
         <ControlDock
           zoom={zoomDisplay}
           isMuted={isMuted}
-          livingAnimations={effectiveLivingAnimations}
           canHint={activeCollectedIds.size < activeItems.length}
           onHint={triggerHint}
           onResetZoom={handleResetZoom}
-          onToggleLivingAnimations={handleToggleLivingAnimations}
           onToggleAudio={handleToggleAudio}
           onOpenSettings={() => {
             soundEngine.playUiClick();
@@ -1105,7 +1068,6 @@ export default function App() {
         difficulty={difficulty}
         roundNumber={activeRoundNumber}
         completedKeys={completedKeys}
-        livingAnimations={livingAnimations}
         highContrastAssist={highContrastAssist}
         reducedMotion={reducedMotion}
         onClose={() => {
@@ -1114,7 +1076,6 @@ export default function App() {
         }}
         onChangeScene={handleSwitchSceneInSettings}
         onChangeDifficulty={handleChangeDifficultyInSettings}
-        onToggleLivingAnimations={handleToggleLivingAnimations}
         onToggleHighContrast={() => {
           soundEngine.playUiClick();
           setHighContrastAssist((v) => !v);

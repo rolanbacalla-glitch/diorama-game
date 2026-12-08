@@ -3,11 +3,9 @@ import React from 'react';
 interface ControlDockProps {
   zoom: number;
   isMuted: boolean;
-  livingAnimations: boolean;
   canHint: boolean;
   onHint: () => void;
   onResetZoom: () => void;
-  onToggleLivingAnimations: () => void;
   onToggleAudio: () => void;
   onOpenSettings: () => void;
 }
@@ -15,11 +13,9 @@ interface ControlDockProps {
 export const ControlDock: React.FC<ControlDockProps> = ({
   zoom,
   isMuted,
-  livingAnimations,
   canHint,
   onHint,
   onResetZoom,
-  onToggleLivingAnimations,
   onToggleAudio,
   onOpenSettings,
 }) => {
@@ -92,56 +88,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           </span>
         </button>
 
-        {/* 3. Living Diorama Animations Toggle (On / Off) */}
-        <button
-          type="button"
-          onClick={onToggleLivingAnimations}
-          aria-label={
-            livingAnimations
-              ? 'Turn off living diorama animations'
-              : 'Turn on living diorama animations'
-          }
-          aria-pressed={livingAnimations}
-          title={
-            livingAnimations
-              ? 'Living Diorama: On (L)'
-              : 'Living Diorama: Off (L)'
-          }
-          className={`flex h-[46px] w-[46px] sm:h-[48px] sm:w-[48px] items-center justify-center rounded-full border-[1.5px] border-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-all duration-150 active:translate-y-[1px] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B27] ${
-            livingAnimations
-              ? 'bg-[#E8A838] text-[#2B1D14] hover:bg-[#DDA032]'
-              : 'bg-[#EFE5D6] text-[#2B1D14]/65 hover:bg-[#E7DBC9]'
-          }`}
-        >
-          <svg viewBox="0 0 28 28" className="h-6 w-6" aria-hidden="true">
-            {/* Sparkle star + breeze motion cue */}
-            <path
-              d="M14,4 L16.2,10.8 L23,13 L16.2,15.2 L14,22 L11.8,15.2 L5,13 L11.8,10.8 Z"
-              fill={livingAnimations ? '#FDF6EC' : 'none'}
-              stroke="#2B1D14"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            {livingAnimations ? (
-              <>
-                <circle cx="21.5" cy="7" r="1.7" fill="#2B1D14" />
-                <circle cx="7" cy="20.5" r="1.5" fill="#2B1D14" />
-              </>
-            ) : (
-              <line
-                x1="6"
-                y1="22"
-                x2="22"
-                y2="6"
-                stroke="#B84A27"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            )}
-          </svg>
-        </button>
-
-        {/* 4. Audio Toggle */}
+        {/* 3. Audio Toggle */}
         <button
           type="button"
           onClick={onToggleAudio}
@@ -193,11 +140,11 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           )}
         </button>
 
-        {/* 5. Accessibility & Mode Settings */}
+        {/* 4. Accessibility & Mode Settings */}
         <button
           type="button"
           onClick={onOpenSettings}
-          aria-label="Open scenes, difficulty, and animation settings"
+          aria-label="Open scenes, difficulty, and accessibility settings"
           title="Settings (Esc)"
           className="flex h-[46px] w-[46px] sm:h-[48px] sm:w-[48px] items-center justify-center rounded-full border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform duration-150 hover:bg-[#F5E8D5] active:translate-y-[1px] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B27]"
         >
