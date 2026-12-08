@@ -3,12 +3,12 @@ import {
   CoverPropId,
   DIFFICULTY_META,
   DifficultyLevel,
-  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
+import { LivingDioramaLayer } from './LivingDioramaLayer';
 import { HintTarget } from './VillageDiorama';
 
 const CREAM = '#FDF6EC';
@@ -17,24 +17,27 @@ const OCHRE = '#E8A838';
 
 interface WizardingDioramaProps {
   difficulty: DifficultyLevel;
+  activeItems: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
+  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
   difficulty,
+  activeItems,
   collectedIds,
   openedCovers,
   highContrastAssist,
+  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.wizarding_room;
   const diffConfig = DIFFICULTY_META[difficulty];
-  const activeItems = getItemsForScene('wizarding_room', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -81,7 +84,7 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
       className="relative select-none"
       style={{ width: scene.worldWidth, height: scene.worldHeight }}
     >
-      {/* 1. Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
+      {/* 1. Static Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
       <img
         src={scene.imageUrl}
         alt={scene.title}
@@ -90,10 +93,10 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
         decoding="async"
         fetchPriority="high"
         draggable={false}
-        className="pointer-events-none block h-full w-full select-none"
+        className="pointer-events-none block h-full w-full max-w-none shrink-0 select-none"
       />
 
-      {/* 2. Pure Crisp Vector SVG Interactive & Ambient Overlay */}
+      {/* 2. Pure Crisp Vector SVG Interactive Layer */}
       <svg
         viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
         width={scene.worldWidth}
@@ -102,11 +105,6 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
         shapeRendering="geometricPrecision"
       >
         <defs>
-          <radialGradient id="hearthLiveGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFE69A" stopOpacity="0.34" />
-            <stop offset="50%" stopColor={OCHRE} stopOpacity="0.14" />
-            <stop offset="100%" stopColor={AMBER} stopOpacity="0" />
-          </radialGradient>
           <radialGradient id="wizGoldenWash" cx="50%" cy="45%" r="72%">
             <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.42" />
             <stop offset="55%" stopColor={OCHRE} stopOpacity="0.2" />
@@ -118,15 +116,6 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
             <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
           </radialGradient>
         </defs>
-
-        {/* Live Ambient Hearthlight Pulse Over Painted Fireplace */}
-        <circle
-          cx="290"
-          cy="1495"
-          r="270"
-          fill="url(#hearthLiveGlow)"
-          className="anim-flicker"
-        />
 
         {/* Hidden Items & Interactive Cover Props */}
         <g id="wizarding-hidden-items-layer">
@@ -170,29 +159,6 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
             })}
           </g>
         )}
-
-        {/* Floating Warm Hearthlight & Starlight Motes */}
-        <g>
-          {[
-            { x: 260, y: 1380, r: 5.5, color: OCHRE, delay: '0s' },
-            { x: 640, y: 1180, r: 4.5, color: '#FFF6D1', delay: '1.8s' },
-            { x: 1120, y: 760, r: 5, color: OCHRE, delay: '3.1s' },
-            { x: 1520, y: 1080, r: 4.5, color: '#9BD0DD', delay: '2.4s' },
-            { x: 460, y: 1680, r: 4.5, color: OCHRE, delay: '4.6s' },
-            { x: 1340, y: 1740, r: 5, color: '#FFF6D1', delay: '1.1s' },
-          ].map((mote, i) => (
-            <g key={i} transform={`translate(${mote.x}, ${mote.y})`}>
-              <circle
-                cx="0"
-                cy="0"
-                r={mote.r}
-                fill={mote.color}
-                className="anim-smoke"
-                style={{ animationDelay: mote.delay }}
-              />
-            </g>
-          ))}
-        </g>
 
         {/* Tiered Hint Whisper */}
         {hintTarget && (
@@ -269,6 +235,9 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
           />
         )}
       </svg>
+
+      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
+      <LivingDioramaLayer sceneId="wizarding_room" enabled={livingAnimations} />
     </div>
   );
 };

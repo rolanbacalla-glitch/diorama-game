@@ -4,7 +4,6 @@ import {
   DIFFICULTY_META,
   DIFFICULTY_ORDER,
   DifficultyLevel,
-  getItemsForScene,
   getNextDifficulty,
   getOtherSceneId,
   getProgressKey,
@@ -15,6 +14,7 @@ import {
   SceneId,
   SCENES_MANIFEST,
 } from './data/sceneManifest';
+import { generateHuntRound } from './data/huntEngine';
 import { soundEngine } from './audio/soundEngine';
 import { HintTarget, VillageDiorama } from './components/VillageDiorama';
 import { WizardingDiorama } from './components/WizardingDiorama';
@@ -36,8 +36,11 @@ import {
 type GameState = 'TITLE' | 'PLAYING' | 'COMPLETED';
 
 interface LevelProgress {
+  roundNumber: number;
+  items: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
+  completedEver: boolean;
 }
 
 interface CameraState {
@@ -70,8 +73,11 @@ function createInitialProgress(): Record<ProgressKey, LevelProgress> {
   SCENE_ORDER.forEach((sid) => {
     DIFFICULTY_ORDER.forEach((diff) => {
       entries[getProgressKey(sid, diff)] = {
+        roundNumber: 1,
+        items: generateHuntRound(sid, diff, 1),
         collectedIds: new Set(),
         openedCovers: new Set(),
+        completedEver: false,
       };
     });
   });
@@ -94,6 +100,13 @@ export default function App() {
     }
     return false;
   });
+  const [livingAnimations, setLivingAnimations] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return true;
+  });
+  const [isPageHidden, setIsPageHidden] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inspectedItem, setInspectedItem] = useState<HiddenItemDef | null>(null);
 
@@ -108,25 +121,25 @@ export default function App() {
 
   const activeScene = SCENES_MANIFEST[sceneId];
   const diffConfig = DIFFICULTY_META[difficulty];
-  const activeItems = useMemo(
-    () => getItemsForScene(sceneId, difficulty),
-    [sceneId, difficulty]
-  );
   const activeKey = getProgressKey(sceneId, difficulty);
   const currentProgress = progressByKey[activeKey];
+  const activeItems = currentProgress.items;
+  const activeRoundNumber = currentProgress.roundNumber;
+  const effectiveLivingAnimations = livingAnimations && !reducedMotion;
 
   const activeCollectedIds = currentProgress.collectedIds;
   const openedCovers = currentProgress.openedCovers;
 
-  // Track which of the (diorama × difficulty) levels have been completed
+  // Track which of the (diorama × difficulty) levels have been completed at least once
   const completedKeys = useMemo(() => {
     const done = new Set<ProgressKey>();
     SCENE_ORDER.forEach((sid) => {
       DIFFICULTY_ORDER.forEach((diff) => {
         const key = getProgressKey(sid, diff);
-        const items = getItemsForScene(sid, diff);
         const prog = progressByKey[key];
-        if (items.length > 0 && items.every((it) => prog.collectedIds.has(it.id))) {
+        const allFoundNow =
+          prog.items.length > 0 && prog.items.every((it) => prog.collectedIds.has(it.id));
+        if (prog.completedEver || allFoundNow) {
           done.add(key);
         }
       });
@@ -247,6 +260,15 @@ export default function App() {
     });
   }, []);
 
+  // Automatically pause CSS animations when tab is hidden for 0% background CPU usage
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setIsPageHidden(document.hidden);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
   // Observe stage container size & maintain clean boundary clamping on resize
   useEffect(() => {
     const el = stageRef.current;
@@ -354,16 +376,18 @@ export default function App() {
 
       const nextCollected = new Set(currentProgress.collectedIds);
       nextCollected.add(item.id);
+      const total = activeItems.length;
+      const isNowComplete = nextCollected.size >= total;
 
       setProgressByKey((prev) => ({
         ...prev,
         [activeKey]: {
           ...prev[activeKey],
           collectedIds: nextCollected,
+          completedEver: prev[activeKey].completedEver || isNowComplete,
         },
       }));
 
-      const total = activeItems.length;
       soundEngine.playCollectChime(nextCollected.size / total);
       spawnSparkle(screenX, screenY, 'collect');
       setHintTarget(null);
@@ -765,19 +789,44 @@ export default function App() {
     });
   }, []);
 
-  const resetLevel = useCallback(
+  const handleToggleLivingAnimations = useCallback(() => {
+    soundEngine.playUiClick();
+    setLivingAnimations((prev) => {
+      const next = !prev;
+      if (next && reducedMotion) {
+        setReducedMotion(false);
+      }
+      return next;
+    });
+  }, [reducedMotion]);
+
+  // Deal a brand-new shuffled mix of items & roaming hiding spots for any (scene, difficulty)
+  const dealFreshRound = useCallback(
     (targetSceneId?: SceneId, targetDifficulty?: DifficultyLevel) => {
       const nextScene = targetSceneId ?? sceneId;
       const nextDiff = targetDifficulty ?? difficulty;
       const key = getProgressKey(nextScene, nextDiff);
       setSceneId(nextScene);
       setDifficulty(nextDiff);
-      setProgressByKey((prev) => ({
-        ...prev,
-        [key]: { collectedIds: new Set(), openedCovers: new Set() },
-      }));
+      setProgressByKey((prev) => {
+        const cur = prev[key];
+        const nextRound = cur.roundNumber + 1;
+        const previousIds = new Set(cur.items.map((it) => it.id));
+        const freshItems = generateHuntRound(nextScene, nextDiff, nextRound, previousIds);
+        return {
+          ...prev,
+          [key]: {
+            roundNumber: nextRound,
+            items: freshItems,
+            collectedIds: new Set(),
+            openedCovers: new Set(),
+            completedEver: cur.completedEver,
+          },
+        };
+      });
       setHintTarget(null);
       setHintArc(null);
+      setAiHintText(null);
       setInspectedItem(null);
       setSettingsOpen(false);
       setGameState('PLAYING');
@@ -787,16 +836,20 @@ export default function App() {
     [animateCameraTo, difficulty, getCenteredCamera, sceneId]
   );
 
-  const openLevelOrResetIfComplete = useCallback(
+  const openLevelOrDealFreshIfComplete = useCallback(
     (nextScene: SceneId, nextDiff: DifficultyLevel) => {
       const key = getProgressKey(nextScene, nextDiff);
-      if (completedKeys.has(key)) {
-        resetLevel(nextScene, nextDiff);
+      const prog = progressByKey[key];
+      const isRoundFinished =
+        prog.items.length > 0 && prog.items.every((it) => prog.collectedIds.has(it.id));
+      if (isRoundFinished) {
+        dealFreshRound(nextScene, nextDiff);
       } else {
         setSceneId(nextScene);
         setDifficulty(nextDiff);
         setHintTarget(null);
         setHintArc(null);
+        setAiHintText(null);
         setInspectedItem(null);
         setSettingsOpen(false);
         setGameState('PLAYING');
@@ -804,7 +857,7 @@ export default function App() {
         animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
       }
     },
-    [animateCameraTo, completedKeys, getCenteredCamera, resetLevel]
+    [animateCameraTo, dealFreshRound, getCenteredCamera, progressByKey]
   );
 
   // Seamless diorama switch from Settings (preserves each level's progress!)
@@ -815,6 +868,7 @@ export default function App() {
       setSceneId(nextSceneId);
       setHintTarget(null);
       setHintArc(null);
+      setAiHintText(null);
       setInspectedItem(null);
       const focus = SCENES_MANIFEST[nextSceneId].defaultFocus;
       animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 420);
@@ -828,34 +882,38 @@ export default function App() {
       soundEngine.playUiClick();
       if (nextDiff === difficulty) return;
       const key = getProgressKey(sceneId, nextDiff);
-      if (completedKeys.has(key)) {
-        resetLevel(sceneId, nextDiff);
+      const prog = progressByKey[key];
+      const isRoundFinished =
+        prog.items.length > 0 && prog.items.every((it) => prog.collectedIds.has(it.id));
+      if (isRoundFinished) {
+        dealFreshRound(sceneId, nextDiff);
       } else {
         setDifficulty(nextDiff);
         setHintTarget(null);
         setHintArc(null);
+        setAiHintText(null);
         setInspectedItem(null);
       }
     },
-    [completedKeys, difficulty, resetLevel, sceneId]
+    [dealFreshRound, difficulty, progressByKey, sceneId]
   );
 
   const handleVisitOtherDiorama = useCallback(() => {
     soundEngine.playUiClick();
     const nextSceneId = getOtherSceneId(sceneId);
-    openLevelOrResetIfComplete(nextSceneId, difficulty);
-  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
+    openLevelOrDealFreshIfComplete(nextSceneId, difficulty);
+  }, [difficulty, openLevelOrDealFreshIfComplete, sceneId]);
 
   const handleAdvanceDifficulty = useCallback(() => {
     soundEngine.playUiClick();
     const nextDiff = getNextDifficulty(difficulty) ?? 'easy';
-    openLevelOrResetIfComplete(sceneId, nextDiff);
-  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
+    openLevelOrDealFreshIfComplete(sceneId, nextDiff);
+  }, [difficulty, openLevelOrDealFreshIfComplete, sceneId]);
 
   const handleStartGame = useCallback(() => {
     soundEngine.playUiClick();
-    openLevelOrResetIfComplete(sceneId, difficulty);
-  }, [difficulty, openLevelOrResetIfComplete, sceneId]);
+    openLevelOrDealFreshIfComplete(sceneId, difficulty);
+  }, [difficulty, openLevelOrDealFreshIfComplete, sceneId]);
 
   // Keyboard shortcuts during active play
   useEffect(() => {
@@ -874,6 +932,8 @@ export default function App() {
           handleResetZoom();
         } else if (e.key === 'm' || e.key === 'M') {
           handleToggleAudio();
+        } else if (e.key === 'l' || e.key === 'L') {
+          handleToggleLivingAnimations();
         }
       }
     };
@@ -883,6 +943,7 @@ export default function App() {
     gameState,
     handleResetZoom,
     handleToggleAudio,
+    handleToggleLivingAnimations,
     inspectedItem,
     settingsOpen,
     triggerHint,
@@ -892,7 +953,7 @@ export default function App() {
     <div
       className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FDF6EC] text-[#2B1D14] select-none ${
         reducedMotion ? 'reduced-motion' : ''
-      }`}
+      } ${isPageHidden ? 'page-hidden' : ''}`}
     >
       {/* Top Sticky Stitched Checklist Tray (visible during active play & completion) */}
       {gameState !== 'TITLE' && (
@@ -942,36 +1003,44 @@ export default function App() {
           {sceneId === 'riverside' ? (
             <VillageDiorama
               difficulty={difficulty}
+              activeItems={activeItems}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
+              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
           ) : sceneId === 'wizarding_room' ? (
             <WizardingDiorama
               difficulty={difficulty}
+              activeItems={activeItems}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
+              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
           ) : sceneId === 'fun_fair' ? (
             <FunFairDiorama
               difficulty={difficulty}
+              activeItems={activeItems}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
+              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
           ) : (
             <StreetMarketDiorama
               difficulty={difficulty}
+              activeItems={activeItems}
               collectedIds={activeCollectedIds}
               openedCovers={openedCovers}
               highContrastAssist={highContrastAssist}
+              livingAnimations={effectiveLivingAnimations}
               hintTarget={hintTarget}
               isCompleted={gameState === 'COMPLETED'}
             />
@@ -984,9 +1053,11 @@ export default function App() {
         <ControlDock
           zoom={zoomDisplay}
           isMuted={isMuted}
+          livingAnimations={effectiveLivingAnimations}
           canHint={activeCollectedIds.size < activeItems.length}
           onHint={triggerHint}
           onResetZoom={handleResetZoom}
+          onToggleLivingAnimations={handleToggleLivingAnimations}
           onToggleAudio={handleToggleAudio}
           onOpenSettings={() => {
             soundEngine.playUiClick();
@@ -1032,7 +1103,9 @@ export default function App() {
         isOpen={settingsOpen}
         sceneId={sceneId}
         difficulty={difficulty}
+        roundNumber={activeRoundNumber}
         completedKeys={completedKeys}
+        livingAnimations={livingAnimations}
         highContrastAssist={highContrastAssist}
         reducedMotion={reducedMotion}
         onClose={() => {
@@ -1041,6 +1114,7 @@ export default function App() {
         }}
         onChangeScene={handleSwitchSceneInSettings}
         onChangeDifficulty={handleChangeDifficultyInSettings}
+        onToggleLivingAnimations={handleToggleLivingAnimations}
         onToggleHighContrast={() => {
           soundEngine.playUiClick();
           setHighContrastAssist((v) => !v);
@@ -1049,9 +1123,9 @@ export default function App() {
           soundEngine.playUiClick();
           setReducedMotion((v) => !v);
         }}
-        onRestart={() => {
+        onShuffleNewMix={() => {
           soundEngine.playUiClick();
-          resetLevel(sceneId, difficulty);
+          dealFreshRound(sceneId, difficulty);
         }}
         onReturnTitle={() => {
           soundEngine.playUiClick();
@@ -1065,11 +1139,12 @@ export default function App() {
         <CompletionPostcard
           sceneId={sceneId}
           difficulty={difficulty}
+          roundNumber={activeRoundNumber}
           totalFound={activeItems.length}
           reducedMotion={reducedMotion}
           onReplay={() => {
             soundEngine.playUiClick();
-            resetLevel(sceneId, difficulty);
+            dealFreshRound(sceneId, difficulty);
           }}
           onNextDifficulty={handleAdvanceDifficulty}
           onTryOtherScene={handleVisitOtherDiorama}

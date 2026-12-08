@@ -3,40 +3,41 @@ import {
   CoverPropId,
   DIFFICULTY_META,
   DifficultyLevel,
-  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
+import { LivingDioramaLayer } from './LivingDioramaLayer';
 import { HintTarget } from './VillageDiorama';
 
-const INK = '#2B1D14';
 const CREAM = '#FDF6EC';
 const AMBER = '#D96B27';
 const OCHRE = '#E8A838';
-const RUST = '#B84A27';
 
 interface FunFairDioramaProps {
   difficulty: DifficultyLevel;
+  activeItems: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
+  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
   difficulty,
+  activeItems,
   collectedIds,
   openedCovers,
   highContrastAssist,
+  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.fun_fair;
   const diffConfig = DIFFICULTY_META[difficulty];
-  const activeItems = getItemsForScene('fun_fair', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -83,7 +84,7 @@ export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
       className="relative select-none"
       style={{ width: scene.worldWidth, height: scene.worldHeight }}
     >
-      {/* 1. Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
+      {/* 1. Static Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
       <img
         src={scene.imageUrl}
         alt={scene.title}
@@ -92,10 +93,10 @@ export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
         decoding="async"
         fetchPriority="high"
         draggable={false}
-        className="pointer-events-none block h-full w-full select-none"
+        className="pointer-events-none block h-full w-full max-w-none shrink-0 select-none"
       />
 
-      {/* 2. Pure Crisp Vector SVG Interactive & Ambient Overlay */}
+      {/* 2. Pure Crisp Vector SVG Interactive Layer */}
       <svg
         viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
         width={scene.worldWidth}
@@ -114,34 +115,7 @@ export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
             <stop offset="70%" stopColor={OCHRE} stopOpacity="0.18" />
             <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.6" />
-            <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
-          </radialGradient>
         </defs>
-
-        {/* Warm Twinkling String-Light Glows */}
-        <g>
-          {[
-            { x: 938, y: 996, delay: '0s' },
-            { x: 1020, y: 970, delay: '1.1s' },
-            { x: 960, y: 1126, delay: '0.6s' },
-            { x: 1138, y: 1218, delay: '1.8s' },
-            { x: 1320, y: 1316, delay: '0.4s' },
-            { x: 1510, y: 1412, delay: '1.4s' },
-            { x: 660, y: 1475, delay: '2.1s' },
-          ].map((bulb, i) => (
-            <circle
-              key={i}
-              cx={bulb.x}
-              cy={bulb.y}
-              r="26"
-              fill="url(#bulbGlow)"
-              className="anim-flicker"
-              style={{ animationDelay: bulb.delay }}
-            />
-          ))}
-        </g>
 
         {/* Hidden Items & Interactive Cover Props */}
         <g id="funfair-hidden-items-layer">
@@ -185,29 +159,6 @@ export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
             })}
           </g>
         )}
-
-        {/* Ambient Drifting Autumn Leaves */}
-        <g>
-          {[
-            { x: 250, y: 520, color: AMBER, delay: '0.4s' },
-            { x: 860, y: 420, color: OCHRE, delay: '2.1s' },
-            { x: 1420, y: 660, color: RUST, delay: '3.8s' },
-            { x: 420, y: 1510, color: OCHRE, delay: '1.2s' },
-            { x: 1290, y: 1680, color: AMBER, delay: '4.9s' },
-            { x: 740, y: 2080, color: RUST, delay: '2.7s' },
-          ].map((leaf, i) => (
-            <g key={i} transform={`translate(${leaf.x}, ${leaf.y})`}>
-              <g className="anim-leaf" style={{ animationDelay: leaf.delay }}>
-                <path
-                  d="M-11,0 Q0,-10 11,0 Q0,9 -11,0 Z"
-                  fill={leaf.color}
-                  stroke={INK}
-                  strokeWidth="1.5"
-                />
-              </g>
-            </g>
-          ))}
-        </g>
 
         {/* Tiered Hint Whisper */}
         {hintTarget && (
@@ -284,6 +235,9 @@ export const FunFairDiorama: React.FC<FunFairDioramaProps> = ({
           />
         )}
       </svg>
+
+      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
+      <LivingDioramaLayer sceneId="fun_fair" enabled={livingAnimations} />
     </div>
   );
 };

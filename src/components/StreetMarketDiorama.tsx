@@ -3,40 +3,41 @@ import {
   CoverPropId,
   DIFFICULTY_META,
   DifficultyLevel,
-  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
+import { LivingDioramaLayer } from './LivingDioramaLayer';
 import { HintTarget } from './VillageDiorama';
 
-const INK = '#2B1D14';
 const CREAM = '#FDF6EC';
 const AMBER = '#D96B27';
 const OCHRE = '#E8A838';
-const RUST = '#B84A27';
 
 interface StreetMarketDioramaProps {
   difficulty: DifficultyLevel;
+  activeItems: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
+  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
   difficulty,
+  activeItems,
   collectedIds,
   openedCovers,
   highContrastAssist,
+  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.street_market;
   const diffConfig = DIFFICULTY_META[difficulty];
-  const activeItems = getItemsForScene('street_market', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -83,7 +84,7 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
       className="relative select-none"
       style={{ width: scene.worldWidth, height: scene.worldHeight }}
     >
-      {/* 1. Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
+      {/* 1. Static Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
       <img
         src={scene.imageUrl}
         alt={scene.title}
@@ -95,7 +96,7 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
         className="pointer-events-none block h-full w-full max-w-none shrink-0 select-none"
       />
 
-      {/* 2. Pure Crisp Vector SVG Interactive & Ambient Overlay */}
+      {/* 2. Pure Crisp Vector SVG Interactive Layer */}
       <svg
         viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
         width={scene.worldWidth}
@@ -114,35 +115,7 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
             <stop offset="70%" stopColor={OCHRE} stopOpacity="0.18" />
             <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="marketLanternGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.58" />
-            <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
-          </radialGradient>
         </defs>
-
-        {/* Warm Twinkling Market String Lights & Lantern Glows */}
-        <g>
-          {[
-            { x: 825, y: 535, r: 22, delay: '0s' },
-            { x: 875, y: 548, r: 22, delay: '0.8s' },
-            { x: 935, y: 558, r: 22, delay: '1.6s' },
-            { x: 1000, y: 560, r: 22, delay: '0.4s' },
-            { x: 1065, y: 554, r: 22, delay: '1.2s' },
-            { x: 1125, y: 540, r: 22, delay: '2.0s' },
-            { x: 780, y: 742, r: 44, delay: '0.5s' },
-            { x: 562, y: 1858, r: 42, delay: '1.4s' },
-          ].map((light, i) => (
-            <circle
-              key={i}
-              cx={light.x}
-              cy={light.y}
-              r={light.r}
-              fill="url(#marketLanternGlow)"
-              className="anim-flicker"
-              style={{ animationDelay: light.delay }}
-            />
-          ))}
-        </g>
 
         {/* Hidden Items & Interactive Cover Props */}
         <g id="market-hidden-items-layer">
@@ -186,29 +159,6 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
             })}
           </g>
         )}
-
-        {/* Ambient Drifting Autumn Leaves */}
-        <g>
-          {[
-            { x: 240, y: 420, color: AMBER, delay: '0.3s' },
-            { x: 960, y: 440, color: OCHRE, delay: '1.9s' },
-            { x: 1480, y: 580, color: RUST, delay: '3.5s' },
-            { x: 640, y: 1480, color: OCHRE, delay: '1.1s' },
-            { x: 1180, y: 1780, color: AMBER, delay: '4.4s' },
-            { x: 880, y: 2140, color: RUST, delay: '2.6s' },
-          ].map((leaf, i) => (
-            <g key={i} transform={`translate(${leaf.x}, ${leaf.y})`}>
-              <g className="anim-leaf" style={{ animationDelay: leaf.delay }}>
-                <path
-                  d="M-11,0 Q0,-10 11,0 Q0,9 -11,0 Z"
-                  fill={leaf.color}
-                  stroke={INK}
-                  strokeWidth="1.5"
-                />
-              </g>
-            </g>
-          ))}
-        </g>
 
         {/* Tiered Hint Whisper */}
         {hintTarget && (
@@ -285,6 +235,9 @@ export const StreetMarketDiorama: React.FC<StreetMarketDioramaProps> = ({
           />
         )}
       </svg>
+
+      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
+      <LivingDioramaLayer sceneId="street_market" enabled={livingAnimations} />
     </div>
   );
 };

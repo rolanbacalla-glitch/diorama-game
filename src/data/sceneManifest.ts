@@ -117,7 +117,14 @@ export type ItemId =
   | 'coin-pouch'
   | 'sunflower-brooch'
   | 'cinnamon-bundle'
-  | 'feather-bookmark';
+  | 'feather-bookmark'
+  // Universal Roaming Keepsakes & Playful Critters (shuffle spots every round!)
+  | 'roam-hedgehog'
+  | 'roam-squirrel'
+  | 'roam-ladybug'
+  | 'roam-robin'
+  | 'roam-pocket-watch'
+  | 'roam-paper-boat';
 
 export type CoverPropId =
   // Autumn Riverside Interactive Cover Props

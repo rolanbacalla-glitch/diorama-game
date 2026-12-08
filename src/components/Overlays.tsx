@@ -349,15 +349,18 @@ interface SettingsModalProps {
   isOpen: boolean;
   sceneId: SceneId;
   difficulty: DifficultyLevel;
+  roundNumber: number;
   completedKeys: Set<ProgressKey>;
+  livingAnimations: boolean;
   highContrastAssist: boolean;
   reducedMotion: boolean;
   onClose: () => void;
   onChangeScene: (sceneId: SceneId) => void;
   onChangeDifficulty: (difficulty: DifficultyLevel) => void;
+  onToggleLivingAnimations: () => void;
   onToggleHighContrast: () => void;
   onToggleReducedMotion: () => void;
-  onRestart: () => void;
+  onShuffleNewMix: () => void;
   onReturnTitle: () => void;
 }
 
@@ -365,15 +368,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   sceneId,
   difficulty,
+  roundNumber,
   completedKeys,
+  livingAnimations,
   highContrastAssist,
   reducedMotion,
   onClose,
   onChangeScene,
   onChangeDifficulty,
+  onToggleLivingAnimations,
   onToggleHighContrast,
   onToggleReducedMotion,
-  onRestart,
+  onShuffleNewMix,
   onReturnTitle,
 }) => (
   <AnimatePresence>
@@ -494,8 +500,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </p>
           </div>
 
-          {/* Accessibility Toggles */}
+          {/* Living Scene & Accessibility Toggles */}
           <div className="space-y-3 border-t border-[#2B1D14]/15 pt-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[14px] font-bold text-[#2B1D14]">Living Diorama</p>
+                <p className="text-[12px] text-[#2B1D14]/70">
+                  Clouds, birds, embers & butterflies · Off for static mode
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={livingAnimations && !reducedMotion}
+                onClick={onToggleLivingAnimations}
+                className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
+                  livingAnimations && !reducedMotion ? 'bg-[#E8A838]' : 'bg-[#EFE5D6]'
+                }`}
+              >
+                <span
+                  className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
+                    livingAnimations && !reducedMotion ? 'translate-x-[25px]' : 'translate-x-[2px]'
+                  }`}
+                />
+              </button>
+            </div>
+
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[14px] font-bold text-[#2B1D14]">High-Contrast Assist</p>
@@ -524,7 +554,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <p className="text-[14px] font-bold text-[#2B1D14]">Reduced Motion</p>
                 <p className="text-[12px] text-[#2B1D14]/70">
-                  Pauses drifting leaves, flames & ripple motion
+                  Pauses all scene & UI motion effects
                 </p>
               </div>
               <button
@@ -549,10 +579,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="mt-4 flex gap-2.5 border-t border-[#2B1D14]/15 pt-4">
             <button
               type="button"
-              onClick={onRestart}
-              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
+              onClick={onShuffleNewMix}
+              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2.5 text-[13.5px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#DDA032] active:translate-y-[1px]"
             >
-              Restart Level
+              New Mix · #{roundNumber + 1}
             </button>
             <button
               type="button"
@@ -574,6 +604,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 interface CompletionPostcardProps {
   sceneId: SceneId;
   difficulty: DifficultyLevel;
+  roundNumber: number;
   totalFound: number;
   reducedMotion: boolean;
   onReplay: () => void;
@@ -595,6 +626,7 @@ const CELEBRATION_MOTES = [
 export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
   sceneId,
   difficulty,
+  roundNumber,
   totalFound,
   reducedMotion,
   onReplay,
@@ -686,6 +718,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
             <div>
               <p className="text-[12px] font-bold tracking-wide text-[#B84A27]">
                 {scene.postcardTag} · Level {diffCfg.roman} ({diffCfg.label})
+                {roundNumber > 1 ? ` · Round #${roundNumber}` : ''}
               </p>
               <h2 className="font-storybook mt-0.5 text-[24px] font-bold leading-tight text-[#2B1D14]">
                 {scene.completionHeading}
@@ -805,7 +838,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                 onClick={onReplay}
                 className="rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2 text-[13px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-colors hover:bg-[#EFE5D6] active:translate-y-[1px]"
               >
-                Play Again
+                New Mix
               </button>
             </div>
           </div>

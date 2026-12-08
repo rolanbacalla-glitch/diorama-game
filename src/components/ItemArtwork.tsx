@@ -1272,6 +1272,144 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
           </g>
         </g>
       );
+
+    /* ==================== UNIVERSAL ROAMING KEEPSAKES & CRITTERS ==================== */
+
+    /* R1. Chestnut Hedgehog */
+    case 'roam-hedgehog':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="14" rx="20" ry="4.5" fill="rgba(43,29,20,0.2)" stroke="none" />}
+          {/* Spiky chestnut coat */}
+          <path
+            d="M-20,10 C-22,-4 -12,-15 2,-14 C14,-13 21,-3 20,10 C12,14 -12,14 -20,10 Z"
+            fill="#7D4C2B"
+          />
+          <path
+            d="M-15,-4 L-11,-9 M-7,-9 L-3,-13 M2,-10 L6,-13 M10,-6 L14,-9 M-12,3 L-8,-1 M0,2 L4,-2 M10,3 L14,-1"
+            stroke="#4A2A15"
+            strokeWidth="1.7"
+          />
+          {/* Cozy cream face snout */}
+          <path d="M-21,9 C-18,1 -10,0 -5,6 C-3,10 -6,13 -13,13 C-18,13 -21,11 -21,9 Z" fill="#F2DEC1" />
+          <circle cx="-13" cy="6" r="1.7" fill={INK} stroke="none" />
+          <circle cx="-21" cy="8.5" r="2.2" fill={INK} stroke="none" />
+          {/* Tiny round ear & paws */}
+          <circle cx="-6" cy="2" r="3" fill="#D9B38C" />
+          <ellipse cx="-10" cy="13" rx="3" ry="2" fill="#6E4427" />
+          <ellipse cx="9" cy="13" rx="3" ry="2" fill="#6E4427" />
+        </g>
+      );
+
+    /* R2. Acorn Squirrel */
+    case 'roam-squirrel':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="19" rx="17" ry="4" fill="rgba(43,29,20,0.18)" stroke="none" />}
+          {/* Big fluffy curled tail */}
+          <path
+            d="M4,12 C18,12 24,-2 17,-14 C12,-22 1,-19 3,-11 C5,-5 12,-6 11,1 C10,6 5,7 3,8 Z"
+            fill={AMBER}
+          />
+          {/* Plump body */}
+          <ellipse cx="-3" cy="8" rx="9.5" ry="10.5" fill={RUST} />
+          <ellipse cx="-6" cy="9" rx="5.5" ry="7.5" fill="#F5DFC2" stroke="none" />
+          {/* Head & ears */}
+          <circle cx="-6" cy="-6" r="8" fill={AMBER} />
+          <ellipse cx="-11" cy="-14" rx="2.5" ry="4" fill={RUST} />
+          <ellipse cx="-3" cy="-14" rx="2.5" ry="4" fill={RUST} />
+          <circle cx="-9.5" cy="-6.5" r="1.5" fill={INK} stroke="none" />
+          <circle cx="-13.5" cy="-4.5" r="1.4" fill={INK} stroke="none" />
+          {/* Tiny golden acorn clutched in paws */}
+          <ellipse cx="-13" cy="5" rx="4.2" ry="4.5" fill={OCHRE} />
+          <path d="M-17,3 C-17,-1 -9,-1 -9,3 Z" fill="#6E4427" />
+        </g>
+      );
+
+    /* R3. Lucky Ladybug */
+    case 'roam-ladybug':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {!inTray && <ellipse cx="0" cy="16" rx="16" ry="4" fill="rgba(43,29,20,0.18)" stroke="none" />}
+          {/* Little legs & antennae */}
+          <path d="M-14,-4 L-20,-7 M-15,4 L-21,6 M-12,11 L-17,15 M14,-4 L20,-7 M15,4 L21,6 M12,11 L17,15" strokeWidth="1.8" />
+          <path d="M-4,-15 C-6,-21 -10,-22 -11,-19 M4,-15 C6,-21 10,-22 11,-19" fill="none" strokeWidth="1.6" />
+          {/* Dark head */}
+          <path d="M-9,-8 C-9,-17 9,-17 9,-8 Z" fill="#3B271D" />
+          {/* Bright terracotta shell */}
+          <ellipse cx="0" cy="4" rx="15" ry="14" fill="#D44A2A" />
+          <line x1="0" y1="-9" x2="0" y2="18" strokeWidth="2" />
+          {/* Classic ink polka dots */}
+          <circle cx="-7" cy="0" r="2.6" fill={INK} stroke="none" />
+          <circle cx="7" cy="0" r="2.6" fill={INK} stroke="none" />
+          <circle cx="-8.5" cy="9" r="2.3" fill={INK} stroke="none" />
+          <circle cx="8.5" cy="9" r="2.3" fill={INK} stroke="none" />
+          <circle cx="-4" cy="-3" r="1.4" fill={CREAM} stroke="none" opacity="0.7" />
+        </g>
+      );
+
+    /* R4. Autumn Robin */
+    case 'roam-robin':
+      return (
+        <g stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {/* Thin legs */}
+          <path d="M-3,13 L-4,20 M4,13 L5,20 M-7,20 L-1,20 M2,20 L8,20" strokeWidth="1.7" />
+          {/* Tail feathers */}
+          <path d="M10,3 L22,-5 L20,4 L10,9 Z" fill="#6E4A32" />
+          {/* Plump songbird body */}
+          <ellipse cx="0" cy="4" rx="14" ry="11" fill="#8C6245" />
+          {/* Warm burnt-amber robin breast */}
+          <path d="M-13,2 C-12,13 -2,15 4,12 C2,4 -4,-1 -13,2 Z" fill={AMBER} stroke="none" />
+          <ellipse cx="0" cy="4" rx="14" ry="11" fill="none" />
+          {/* Wing */}
+          <path d="M-1,2 C6,0 13,4 11,10 C6,12 -1,9 -1,2 Z" fill="#6E4A32" />
+          {/* Head, eye & ochre beak */}
+          <circle cx="-10" cy="-6" r="7.5" fill="#8C6245" />
+          <polygon points="-17,-7 -24,-4 -17,-2" fill={OCHRE} />
+          <circle cx="-12.5" cy="-7" r="1.7" fill={INK} stroke="none" />
+          <circle cx="-13" cy="-7.6" r="0.6" fill={CREAM} stroke="none" />
+        </g>
+      );
+
+    /* R5. Heirloom Pocket Watch */
+    case 'roam-pocket-watch':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {/* Top crown loop & chain */}
+          <circle cx="0" cy="-19" r="4" fill="none" stroke={OCHRE} strokeWidth="2.4" />
+          <circle cx="0" cy="-19" r="4" fill="none" strokeWidth="1.3" />
+          <rect x="-3.5" y="-15" width="7" height="4" rx="1.5" fill={OCHRE} />
+          {/* Brass watch casing */}
+          <circle cx="0" cy="4" r="16" fill={OCHRE} />
+          <circle cx="0" cy="4" r="12" fill={CREAM} />
+          {/* Dial marks & hands */}
+          <line x1="0" y1="-5.5" x2="0" y2="-3.5" strokeWidth="1.4" />
+          <line x1="0" y1="13.5" x2="0" y2="11.5" strokeWidth="1.4" />
+          <line x1="-9.5" y1="4" x2="-7.5" y2="4" strokeWidth="1.4" />
+          <line x1="9.5" y1="4" x2="7.5" y2="4" strokeWidth="1.4" />
+          <line x1="0" y1="4" x2="0" y2="-2.5" strokeWidth="2" />
+          <line x1="0" y1="4" x2="5.5" y2="6.5" strokeWidth="1.8" />
+          <circle cx="0" cy="4" r="1.8" fill={RUST} />
+        </g>
+      );
+
+    /* R6. Folded Paper Boat */
+    case 'roam-paper-boat':
+      return (
+        <g stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+          {inTray && (
+            <path d="M-21,16 Q0,20 21,16" fill="none" stroke={SLATE} strokeWidth="2.2" opacity="0.7" />
+          )}
+          {/* Crisp origami sail peak */}
+          <polygon points="0,-17 -11,4 11,4" fill={CREAM} />
+          <line x1="0" y1="-17" x2="0" y2="4" strokeWidth="1.3" opacity="0.5" />
+          {/* Folded hull */}
+          <polygon points="-22,3 22,3 14,14 -14,14" fill="#F2E4CE" />
+          <polygon points="-22,3 0,8 22,3 14,14 -14,14" fill={CREAM} />
+          {/* Tiny painted lakeside-slate stripe */}
+          <line x1="-13" y1="10.5" x2="13" y2="10.5" stroke={SLATE} strokeWidth="2" />
+        </g>
+      );
   }
 };
 

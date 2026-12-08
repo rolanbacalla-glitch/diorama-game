@@ -3,18 +3,16 @@ import {
   CoverPropId,
   DIFFICULTY_META,
   DifficultyLevel,
-  getItemsForScene,
   HiddenItemDef,
   ItemId,
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { CoverPropArtwork, ItemArtwork } from './ItemArtwork';
+import { LivingDioramaLayer } from './LivingDioramaLayer';
 
-const INK = '#2B1D14';
 const CREAM = '#FDF6EC';
 const AMBER = '#D96B27';
 const OCHRE = '#E8A838';
-const RUST = '#B84A27';
 
 export interface HintTarget {
   x: number;
@@ -25,24 +23,27 @@ export interface HintTarget {
 
 interface VillageDioramaProps {
   difficulty: DifficultyLevel;
+  activeItems: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
   highContrastAssist: boolean;
+  livingAnimations: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
 
 export const VillageDiorama: React.FC<VillageDioramaProps> = ({
   difficulty,
+  activeItems,
   collectedIds,
   openedCovers,
   highContrastAssist,
+  livingAnimations,
   hintTarget,
   isCompleted,
 }) => {
   const scene = SCENES_MANIFEST.riverside;
   const diffConfig = DIFFICULTY_META[difficulty];
-  const activeItems = getItemsForScene('riverside', difficulty);
 
   const renderHiddenItem = (item: HiddenItemDef) => {
     const isCollected = collectedIds.has(item.id);
@@ -89,7 +90,7 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
       className="relative select-none"
       style={{ width: scene.worldWidth, height: scene.worldHeight }}
     >
-      {/* 1. Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
+      {/* 1. Static Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
       <img
         src={scene.imageUrl}
         alt={scene.title}
@@ -98,10 +99,10 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
         decoding="async"
         fetchPriority="high"
         draggable={false}
-        className="pointer-events-none block h-full w-full select-none"
+        className="pointer-events-none block h-full w-full max-w-none shrink-0 select-none"
       />
 
-      {/* 2. Pure Crisp Vector SVG Interactive & Ambient Overlay */}
+      {/* 2. Pure Crisp Vector SVG Interactive Layer (Zero continuous SVG repaints) */}
       <svg
         viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
         width={scene.worldWidth}
@@ -122,22 +123,7 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
           </radialGradient>
         </defs>
 
-        {/* Subtle Ambient Water Shimmer Glints */}
-        <g
-          stroke={CREAM}
-          strokeWidth="3"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.42"
-        >
-          <path className="anim-ripple" d="M260,1275 Q305,1267 350,1275" style={{ animationDelay: '0s' }} />
-          <path className="anim-ripple" d="M160,1585 Q215,1577 270,1585" style={{ animationDelay: '1.1s' }} />
-          <path className="anim-ripple" d="M310,1750 Q365,1742 420,1750" style={{ animationDelay: '2.2s' }} />
-          <path className="anim-ripple" d="M775,2130 Q835,2122 895,2130" style={{ animationDelay: '0.7s' }} />
-          <path className="anim-ripple" d="M1260,2190 Q1320,2182 1380,2190" style={{ animationDelay: '1.8s' }} />
-        </g>
-
-        {/* Hidden Item Assist Overlays & Interactive Covers */}
+        {/* Hidden Item Assist Overlays & Dynamic Roaming Keepsakes */}
         <g id="hidden-items-layer">
           {activeItems
             .filter((item) => item.layer !== 'under-cover')
@@ -179,30 +165,6 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
             })}
           </g>
         )}
-
-        {/* Ambient Drifting Autumn Leaves */}
-        <g>
-          {[
-            { x: 260, y: 460, color: AMBER, delay: '0s' },
-            { x: 690, y: 380, color: OCHRE, delay: '2.4s' },
-            { x: 1180, y: 520, color: RUST, delay: '4.1s' },
-            { x: 1520, y: 860, color: OCHRE, delay: '1.5s' },
-            { x: 460, y: 1460, color: AMBER, delay: '5.8s' },
-            { x: 1240, y: 1540, color: RUST, delay: '3.2s' },
-            { x: 240, y: 1880, color: OCHRE, delay: '6.5s' },
-          ].map((leaf, i) => (
-            <g key={i} transform={`translate(${leaf.x}, ${leaf.y})`}>
-              <g className="anim-leaf" style={{ animationDelay: leaf.delay }}>
-                <path
-                  d="M-11,0 Q0,-10 11,0 Q0,9 -11,0 Z"
-                  fill={leaf.color}
-                  stroke={INK}
-                  strokeWidth="1.5"
-                />
-              </g>
-            </g>
-          ))}
-        </g>
 
         {/* Tiered Hint Whisper */}
         {hintTarget && (
@@ -279,6 +241,9 @@ export const VillageDiorama: React.FC<VillageDioramaProps> = ({
           />
         )}
       </svg>
+
+      {/* 3. Toggleable Zero-Lag GPU-Composited Living Diorama Layer */}
+      <LivingDioramaLayer sceneId="riverside" enabled={livingAnimations} />
     </div>
   );
 };
