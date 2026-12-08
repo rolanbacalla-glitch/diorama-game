@@ -668,7 +668,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Midway Magic Found!',
     completionBody:
       'String lights twinkle warmly above the carousel while the scent of caramel apples and toasted popcorn drifts across the autumn fairgrounds.',
-    imageUrl: '/assets/aistudio/fun_fair_sharp.webp',
+    imageUrl: '/assets/aistudio/fun_fair_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1260 },
