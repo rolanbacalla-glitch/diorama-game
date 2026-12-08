@@ -174,7 +174,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'A Golden Afternoon!',
     completionBody:
       'Tea is steeping at The Cozy Nook and golden leaves drift gently down the river whenever you wish to wander again.',
-    imageUrl: '/assets/aistudio/1796547132459_15a16cc9.jpg',
+    imageUrl: '/assets/aistudio/riverside_sharp.webp',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1280 },
@@ -426,7 +426,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Hearthlight Mastered!',
     completionBody:
       'Every curious keepsake and glowing tonic is safely catalogued while embers crackle warmly by the hearth.',
-    imageUrl: '/assets/aistudio/1796547149679_610f1b85.jpg',
+    imageUrl: '/assets/aistudio/wizarding_room_sharp.webp',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1320 },
@@ -668,7 +668,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Midway Magic Found!',
     completionBody:
       'String lights twinkle warmly above the carousel while the scent of caramel apples and toasted popcorn drifts across the autumn fairgrounds.',
-    imageUrl: '/assets/aistudio/fun_fair_diorama.jpg',
+    imageUrl: '/assets/aistudio/fun_fair_sharp.webp',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1260 },

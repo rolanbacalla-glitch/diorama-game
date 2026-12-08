@@ -236,6 +236,15 @@ export default function App() {
     [applyCameraTransform, reducedMotion]
   );
 
+  // Preload all sharp WebP diorama assets in the background for instant, hitch-free switching
+  useEffect(() => {
+    SCENE_ORDER.forEach((sid) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = SCENES_MANIFEST[sid].imageUrl;
+    });
+  }, []);
+
   // Observe stage container size & maintain clean boundary clamping on resize
   useEffect(() => {
     const el = stageRef.current;
@@ -922,6 +931,8 @@ export default function App() {
             width: worldW,
             height: worldH,
             transformOrigin: '0 0',
+            backfaceVisibility: 'hidden',
+            contain: 'layout style paint',
           }}
         >
           {sceneId === 'riverside' ? (

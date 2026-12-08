@@ -68,10 +68,7 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
         )}
 
         {!item.embeddedInArtwork && (
-          <g
-            transform={`rotate(${item.rotation}) scale(${item.scale})`}
-            style={{ filter: 'drop-shadow(0 3px 3px rgba(43,29,20,0.28))' }}
-          >
+          <g transform={`rotate(${item.rotation}) scale(${item.scale})`}>
             <ItemArtwork id={item.id} />
           </g>
         )}
@@ -80,196 +77,198 @@ export const WizardingDiorama: React.FC<WizardingDioramaProps> = ({
   };
 
   return (
-    <svg
-      viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
-      width={scene.worldWidth}
-      height={scene.worldHeight}
-      className="block select-none"
-      shapeRendering="geometricPrecision"
+    <div
+      className="relative select-none"
+      style={{ width: scene.worldWidth, height: scene.worldHeight }}
     >
-      <defs>
-        <radialGradient id="hearthLiveGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFE69A" stopOpacity="0.34" />
-          <stop offset="50%" stopColor={OCHRE} stopOpacity="0.14" />
-          <stop offset="100%" stopColor={AMBER} stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="wizGoldenWash" cx="50%" cy="45%" r="72%">
-          <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.42" />
-          <stop offset="55%" stopColor={OCHRE} stopOpacity="0.2" />
-          <stop offset="100%" stopColor={AMBER} stopOpacity="0.06" />
-        </radialGradient>
-        <radialGradient id="wizZoneHintGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.36" />
-          <stop offset="70%" stopColor={OCHRE} stopOpacity="0.18" />
-          <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* ==================== 1. HIGH-RESOLUTION HAND-ILLUSTRATED WIZARDING COMMON ROOM ==================== */}
-      <image
-        href={scene.imageUrl}
-        x="0"
-        y="0"
+      {/* 1. Supersampled 2688x3600 Sharp-YUV WebP Diorama Layer */}
+      <img
+        src={scene.imageUrl}
+        alt={scene.title}
         width={scene.worldWidth}
         height={scene.worldHeight}
-        preserveAspectRatio="none"
+        decoding="async"
+        fetchPriority="high"
+        draggable={false}
+        className="pointer-events-none block h-full w-full select-none"
       />
 
-      {/* ==================== 2. LIVE AMBIENT HEARTHLIGHT PULSE OVER PAINTED FIREPLACE ==================== */}
-      <circle
-        cx="290"
-        cy="1495"
-        r="270"
-        fill="url(#hearthLiveGlow)"
-        className="anim-flicker"
-        pointerEvents="none"
-      />
+      {/* 2. Pure Crisp Vector SVG Interactive & Ambient Overlay */}
+      <svg
+        viewBox={`0 0 ${scene.worldWidth} ${scene.worldHeight}`}
+        width={scene.worldWidth}
+        height={scene.worldHeight}
+        className="pointer-events-none absolute inset-0 block select-none"
+        shapeRendering="geometricPrecision"
+      >
+        <defs>
+          <radialGradient id="hearthLiveGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFE69A" stopOpacity="0.34" />
+            <stop offset="50%" stopColor={OCHRE} stopOpacity="0.14" />
+            <stop offset="100%" stopColor={AMBER} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="wizGoldenWash" cx="50%" cy="45%" r="72%">
+            <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.42" />
+            <stop offset="55%" stopColor={OCHRE} stopOpacity="0.2" />
+            <stop offset="100%" stopColor={AMBER} stopOpacity="0.06" />
+          </radialGradient>
+          <radialGradient id="wizZoneHintGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFE8A3" stopOpacity="0.36" />
+            <stop offset="70%" stopColor={OCHRE} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={OCHRE} stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-      {/* ==================== 3. HIDDEN ITEMS & INTERACTIVE COVER PROPS ==================== */}
-      <g id="wizarding-hidden-items-layer">
-        {activeItems
-          .filter((item) => item.layer !== 'under-cover')
-          .map(renderHiddenItem)}
-      </g>
-
-      {diffConfig.usesCovers && (
-        <g id="wizarding-interactive-cover-props-layer">
-          {scene.coverProps.map((cover) => {
-            const isOpened = openedCovers.has(cover.id);
-            const revealedItem = activeItems.find((it) => it.id === cover.revealsItemId);
-            const isItemCollected = collectedIds.has(cover.revealsItemId);
-
-            return (
-              <g key={cover.id}>
-                <g transform={`translate(${cover.x}, ${cover.y})`} className="cursor-pointer">
-                  {highContrastAssist && !isOpened && !isItemCollected && (
-                    <g className="anim-assist-halo" pointerEvents="none">
-                      <circle cx="0" cy="0" r="68" fill={CREAM} opacity="0.5" />
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r="68"
-                        fill="none"
-                        stroke={OCHRE}
-                        strokeWidth="4"
-                        strokeDasharray="10 7"
-                      />
-                    </g>
-                  )}
-                  <g transform={`scale(${cover.scale})`}>
-                    <CoverPropArtwork id={cover.id} isOpened={isOpened} />
-                  </g>
-                </g>
-
-                {isOpened && revealedItem && renderHiddenItem(revealedItem)}
-              </g>
-            );
-          })}
-        </g>
-      )}
-
-      {/* ==================== 4. FLOATING WARM HEARTHLIGHT & STARLIGHT MOTES ==================== */}
-      <g pointerEvents="none">
-        {[
-          { x: 260, y: 1380, r: 5.5, color: OCHRE, delay: '0s' },
-          { x: 640, y: 1180, r: 4.5, color: '#FFF6D1', delay: '1.8s' },
-          { x: 1120, y: 760, r: 5, color: OCHRE, delay: '3.1s' },
-          { x: 1520, y: 1080, r: 4.5, color: '#9BD0DD', delay: '2.4s' },
-          { x: 460, y: 1680, r: 4.5, color: OCHRE, delay: '4.6s' },
-          { x: 1340, y: 1740, r: 5, color: '#FFF6D1', delay: '1.1s' },
-        ].map((mote, i) => (
-          <g key={i} transform={`translate(${mote.x}, ${mote.y})`}>
-            <circle
-              cx="0"
-              cy="0"
-              r={mote.r}
-              fill={mote.color}
-              className="anim-smoke"
-              style={{ animationDelay: mote.delay }}
-            />
-          </g>
-        ))}
-      </g>
-
-      {/* ==================== 5. TIERED HINT WHISPER (PINPOINT OR MASTER SEARCH ZONE) ==================== */}
-      {hintTarget && (
-        <g
-          key={hintTarget.key}
-          transform={`translate(${hintTarget.x}, ${hintTarget.y})`}
-          pointerEvents="none"
-        >
-          {hintTarget.mode === 'zone' ? (
-            <>
-              <circle cx="0" cy="0" r="175" fill="url(#wizZoneHintGlow)" />
-              <circle
-                cx="0"
-                cy="0"
-                r="175"
-                fill="none"
-                stroke={OCHRE}
-                strokeWidth="5.5"
-                strokeDasharray="18 12"
-                className="anim-assist-halo"
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="130"
-                fill="none"
-                stroke={CREAM}
-                strokeWidth="4.5"
-                className="anim-hint-ripple"
-                style={{ animationDelay: '0s' }}
-              />
-            </>
-          ) : (
-            <>
-              <circle
-                cx="0"
-                cy="0"
-                r="52"
-                fill="none"
-                stroke={OCHRE}
-                strokeWidth="6"
-                className="anim-hint-ripple"
-                style={{ animationDelay: '0s' }}
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="52"
-                fill="none"
-                stroke={CREAM}
-                strokeWidth="4.8"
-                className="anim-hint-ripple"
-                style={{ animationDelay: '0.45s' }}
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="52"
-                fill="none"
-                stroke={OCHRE}
-                strokeWidth="5.4"
-                className="anim-hint-ripple"
-                style={{ animationDelay: '0.9s' }}
-              />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* ==================== 6. GOLDEN COMPLETION LIGHT WASH ==================== */}
-      {isCompleted && (
-        <rect
-          x="0"
-          y="0"
-          width={scene.worldWidth}
-          height={scene.worldHeight}
-          fill="url(#wizGoldenWash)"
-          pointerEvents="none"
+        {/* Live Ambient Hearthlight Pulse Over Painted Fireplace */}
+        <circle
+          cx="290"
+          cy="1495"
+          r="270"
+          fill="url(#hearthLiveGlow)"
+          className="anim-flicker"
         />
-      )}
-    </svg>
+
+        {/* Hidden Items & Interactive Cover Props */}
+        <g id="wizarding-hidden-items-layer">
+          {activeItems
+            .filter((item) => item.layer !== 'under-cover')
+            .map(renderHiddenItem)}
+        </g>
+
+        {diffConfig.usesCovers && (
+          <g id="wizarding-interactive-cover-props-layer">
+            {scene.coverProps.map((cover) => {
+              const isOpened = openedCovers.has(cover.id);
+              const revealedItem = activeItems.find((it) => it.id === cover.revealsItemId);
+              const isItemCollected = collectedIds.has(cover.revealsItemId);
+
+              return (
+                <g key={cover.id}>
+                  <g transform={`translate(${cover.x}, ${cover.y})`} className="cursor-pointer">
+                    {highContrastAssist && !isOpened && !isItemCollected && (
+                      <g className="anim-assist-halo">
+                        <circle cx="0" cy="0" r="68" fill={CREAM} opacity="0.5" />
+                        <circle
+                          cx="0"
+                          cy="0"
+                          r="68"
+                          fill="none"
+                          stroke={OCHRE}
+                          strokeWidth="4"
+                          strokeDasharray="10 7"
+                        />
+                      </g>
+                    )}
+                    <g transform={`scale(${cover.scale})`}>
+                      <CoverPropArtwork id={cover.id} isOpened={isOpened} />
+                    </g>
+                  </g>
+
+                  {isOpened && revealedItem && renderHiddenItem(revealedItem)}
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Floating Warm Hearthlight & Starlight Motes */}
+        <g>
+          {[
+            { x: 260, y: 1380, r: 5.5, color: OCHRE, delay: '0s' },
+            { x: 640, y: 1180, r: 4.5, color: '#FFF6D1', delay: '1.8s' },
+            { x: 1120, y: 760, r: 5, color: OCHRE, delay: '3.1s' },
+            { x: 1520, y: 1080, r: 4.5, color: '#9BD0DD', delay: '2.4s' },
+            { x: 460, y: 1680, r: 4.5, color: OCHRE, delay: '4.6s' },
+            { x: 1340, y: 1740, r: 5, color: '#FFF6D1', delay: '1.1s' },
+          ].map((mote, i) => (
+            <g key={i} transform={`translate(${mote.x}, ${mote.y})`}>
+              <circle
+                cx="0"
+                cy="0"
+                r={mote.r}
+                fill={mote.color}
+                className="anim-smoke"
+                style={{ animationDelay: mote.delay }}
+              />
+            </g>
+          ))}
+        </g>
+
+        {/* Tiered Hint Whisper */}
+        {hintTarget && (
+          <g key={hintTarget.key} transform={`translate(${hintTarget.x}, ${hintTarget.y})`}>
+            {hintTarget.mode === 'zone' ? (
+              <>
+                <circle cx="0" cy="0" r="175" fill="url(#wizZoneHintGlow)" />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="175"
+                  fill="none"
+                  stroke={OCHRE}
+                  strokeWidth="5.5"
+                  strokeDasharray="18 12"
+                  className="anim-assist-halo"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="130"
+                  fill="none"
+                  stroke={CREAM}
+                  strokeWidth="4.5"
+                  className="anim-hint-ripple"
+                  style={{ animationDelay: '0s' }}
+                />
+              </>
+            ) : (
+              <>
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="52"
+                  fill="none"
+                  stroke={OCHRE}
+                  strokeWidth="6"
+                  className="anim-hint-ripple"
+                  style={{ animationDelay: '0s' }}
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="52"
+                  fill="none"
+                  stroke={CREAM}
+                  strokeWidth="4.8"
+                  className="anim-hint-ripple"
+                  style={{ animationDelay: '0.45s' }}
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="52"
+                  fill="none"
+                  stroke={OCHRE}
+                  strokeWidth="5.4"
+                  className="anim-hint-ripple"
+                  style={{ animationDelay: '0.9s' }}
+                />
+              </>
+            )}
+          </g>
+        )}
+
+        {/* Golden Completion Light Wash */}
+        {isCompleted && (
+          <rect
+            x="0"
+            y="0"
+            width={scene.worldWidth}
+            height={scene.worldHeight}
+            fill="url(#wizGoldenWash)"
+          />
+        )}
+      </svg>
+    </div>
   );
 };
