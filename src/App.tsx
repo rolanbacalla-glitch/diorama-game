@@ -16,10 +16,7 @@ import {
 } from './data/sceneManifest';
 import { generateHuntRound } from './data/huntEngine';
 import { soundEngine } from './audio/soundEngine';
-import { HintTarget, VillageDiorama } from './components/VillageDiorama';
-import { WizardingDiorama } from './components/WizardingDiorama';
-import { FunFairDiorama } from './components/FunFairDiorama';
-import { StreetMarketDiorama } from './components/StreetMarketDiorama';
+import { DioramaStage, HintTarget } from './components/DioramaStage';
 import { ChecklistTray } from './components/ChecklistTray';
 import { ControlDock } from './components/ControlDock';
 import {
@@ -243,14 +240,15 @@ export default function App() {
     [applyCameraTransform, reducedMotion]
   );
 
-  // Preload all sharp WebP diorama assets in the background for instant, hitch-free switching
+  // Preload only the active diorama + next diorama in the background to save mobile bandwidth
   useEffect(() => {
-    SCENE_ORDER.forEach((sid) => {
+    const nextId = getOtherSceneId(sceneId);
+    [SCENES_MANIFEST[sceneId].imageUrl, SCENES_MANIFEST[nextId].imageUrl].forEach((url) => {
       const img = new Image();
       img.decoding = 'async';
-      img.src = SCENES_MANIFEST[sid].imageUrl;
+      img.src = url;
     });
-  }, []);
+  }, [sceneId]);
 
   // Observe stage container size & maintain clean boundary clamping on resize
   useEffect(() => {
@@ -429,12 +427,13 @@ export default function App() {
       let bestItem: HiddenItemDef | null = null;
       let bestItemDist = Infinity;
 
+      const minTouchPx = diffConfig.camoMode ? 20 : 26;
       for (const item of activeItems) {
         if (activeCollectedIds.has(item.id)) continue;
         if (item.coverPropId && !openedCovers.has(item.coverPropId)) continue;
 
         const distPx = Math.hypot((item.x - wx) * effScale, (item.y - wy) * effScale);
-        const minHitPx = Math.max(item.hitRadius * effScale, 26);
+        const minHitPx = Math.max(item.hitRadius * effScale, minTouchPx);
         if (distPx <= minHitPx && distPx < bestItemDist) {
           bestItem = item;
           bestItemDist = distPx;
@@ -500,6 +499,7 @@ export default function App() {
       activeScene.coverProps,
       animateCameraTo,
       collectItem,
+      diffConfig.camoMode,
       diffConfig.usesCovers,
       gameState,
       getBaseScale,
@@ -666,8 +666,9 @@ export default function App() {
 
     soundEngine.playHintWhisper();
 
-    const isZoneHint = diffConfig.hintStyle === 'zone';
-    // Deterministic gentle offset for Master zone hints so the item stays inside the halo without spoiling its exact pixel
+    const isWideZone = diffConfig.hintStyle === 'wide-zone';
+    const isZoneHint = diffConfig.hintStyle === 'zone' || isWideZone;
+    // Deterministic gentle offset for zone/wide-zone hints so the item stays inside the halo without spoiling its exact pixel
     let targetX = nextUncollected.x;
     let targetY = nextUncollected.y;
     if (isZoneHint) {
@@ -675,11 +676,15 @@ export default function App() {
         .split('')
         .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       const angle = ((seed % 12) / 12) * Math.PI * 2;
-      targetX = clamp(nextUncollected.x + Math.cos(angle) * 62, 180, worldW - 180);
-      targetY = clamp(nextUncollected.y + Math.sin(angle) * 62, 180, worldH - 180);
+      const offsetRadius = isWideZone ? 105 : 62;
+      targetX = clamp(nextUncollected.x + Math.cos(angle) * offsetRadius, 180, worldW - 180);
+      targetY = clamp(nextUncollected.y + Math.sin(angle) * offsetRadius, 180, worldH - 180);
     }
 
-    const targetZoom = Math.max(cameraRef.current.zoom, isZoneHint ? 1.4 : 1.62);
+    const targetZoom = Math.max(
+      cameraRef.current.zoom,
+      isWideZone ? 1.32 : isZoneHint ? 1.4 : 1.62
+    );
     const destCam = getCenteredCamera(targetX, targetY, targetZoom);
     animateCameraTo(destCam, 540);
 
@@ -713,7 +718,7 @@ export default function App() {
     }
     hintTimeoutRef.current = window.setTimeout(() => {
       setHintTarget(null);
-    }, isZoneHint ? 5600 : 4800);
+    }, isWideZone ? 6000 : isZoneHint ? 5600 : 4800);
 
     // Fetch a non-blocking AI whisper hint from the local Ollama proxy
     void (async () => {
@@ -946,16 +951,8 @@ export default function App() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}
         onPointerCancel={handlePointerUpOrCancel}
-        className={`relative z-[1] flex-1 overflow-hidden cursor-grab active:cursor-grabbing ${
-          sceneId === 'riverside'
-            ? 'bg-[#E9C78A]'
-            : sceneId === 'fun_fair'
-            ? 'bg-[#E8BC73]'
-            : sceneId === 'street_market'
-            ? 'bg-[#E8BE78]'
-            : 'bg-[#774829]'
-        }`}
-        style={{ touchAction: 'none' }}
+        className="relative z-[1] flex-1 overflow-hidden cursor-grab active:cursor-grabbing"
+        style={{ touchAction: 'none', backgroundColor: activeScene.stageBg }}
         aria-label={`${activeScene.title} — Level ${diffConfig.roman} ${diffConfig.label} diorama`}
       >
         <div
@@ -969,47 +966,17 @@ export default function App() {
             contain: 'layout style paint',
           }}
         >
-          {sceneId === 'riverside' ? (
-            <VillageDiorama
-              difficulty={difficulty}
-              activeItems={activeItems}
-              collectedIds={activeCollectedIds}
-              openedCovers={openedCovers}
-              highContrastAssist={highContrastAssist}
-              hintTarget={hintTarget}
-              isCompleted={gameState === 'COMPLETED'}
-            />
-          ) : sceneId === 'wizarding_room' ? (
-            <WizardingDiorama
-              difficulty={difficulty}
-              activeItems={activeItems}
-              collectedIds={activeCollectedIds}
-              openedCovers={openedCovers}
-              highContrastAssist={highContrastAssist}
-              hintTarget={hintTarget}
-              isCompleted={gameState === 'COMPLETED'}
-            />
-          ) : sceneId === 'fun_fair' ? (
-            <FunFairDiorama
-              difficulty={difficulty}
-              activeItems={activeItems}
-              collectedIds={activeCollectedIds}
-              openedCovers={openedCovers}
-              highContrastAssist={highContrastAssist}
-              hintTarget={hintTarget}
-              isCompleted={gameState === 'COMPLETED'}
-            />
-          ) : (
-            <StreetMarketDiorama
-              difficulty={difficulty}
-              activeItems={activeItems}
-              collectedIds={activeCollectedIds}
-              openedCovers={openedCovers}
-              highContrastAssist={highContrastAssist}
-              hintTarget={hintTarget}
-              isCompleted={gameState === 'COMPLETED'}
-            />
-          )}
+          <DioramaStage
+            sceneId={sceneId}
+            difficulty={difficulty}
+            roundNumber={activeRoundNumber}
+            activeItems={activeItems}
+            collectedIds={activeCollectedIds}
+            openedCovers={openedCovers}
+            highContrastAssist={highContrastAssist}
+            hintTarget={hintTarget}
+            isCompleted={gameState === 'COMPLETED'}
+          />
         </div>
       </main>
 

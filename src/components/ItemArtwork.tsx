@@ -1,5 +1,6 @@
 import React from 'react';
 import { CoverPropId, ItemId } from '../data/sceneManifest';
+import { ExtendedCoverPropArtwork, ExtendedItemArtwork } from './ExtendedItemArtwork';
 
 const INK = '#2B1D14';
 const CREAM = '#FDF6EC';
@@ -1410,6 +1411,9 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({ id, inTray = false }) 
           <line x1="-13" y1="10.5" x2="13" y2="10.5" stroke={SLATE} strokeWidth="2" />
         </g>
       );
+
+    default:
+      return <ExtendedItemArtwork id={id} inTray={inTray} />;
   }
 };
 
@@ -1807,5 +1811,8 @@ export const CoverPropArtwork: React.FC<CoverPropArtworkProps> = ({ id, isOpened
           <circle cx="0" cy="0" r="2.6" fill={RUST} />
         </g>
       );
+
+    default:
+      return <ExtendedCoverPropArtwork id={id} isOpened={isOpened} />;
   }
 };

@@ -15,6 +15,7 @@ import {
   SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { ItemArtwork } from './ItemArtwork';
+import { SceneCrestIcon } from './SceneCrestIcon';
 
 /* ============================================================================
  * 1. TITLE SCREEN OVERLAY (staged cleanly over the live panning diorama)
@@ -140,11 +141,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
-          {/* 4-Diorama Switcher (balanced 2x2 grid) */}
+          {/* 15-Diorama Switcher (compact scrollable grid) */}
+          <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-bold text-[#2B1D14]/75">
+            <span>Choose Diorama</span>
+            <span>{SCENE_ORDER.length} Worlds</span>
+          </div>
           <div
             role="radiogroup"
             aria-label="Choose diorama scene"
-            className="mb-2.5 grid grid-cols-2 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
+            className="mb-2.5 grid max-h-[138px] grid-cols-2 sm:grid-cols-3 gap-1.5 overflow-y-auto overscroll-contain rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
             {SCENE_ORDER.map((sid) => {
               const isSelected = sceneId === sid;
@@ -158,18 +163,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => onSelectScene(sid)}
-                  className={`rounded-[9px] px-1.5 py-2 text-center transition-colors ${
+                  className={`rounded-[9px] px-1.5 py-1.5 text-center transition-colors ${
                     isSelected
                       ? 'border-[1.5px] border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] font-extrabold shadow-[0_1.5px_0_#2B1D14]'
-                      : 'text-[#2B1D14]/75 font-semibold hover:text-[#2B1D14]'
+                      : 'text-[#2B1D14]/78 font-semibold hover:text-[#2B1D14]'
                   }`}
                 >
-                  <span className="block text-[11.5px] leading-tight whitespace-nowrap">
+                  <span className="block truncate text-[11px] leading-tight">
                     {SCENES_MANIFEST[sid].shortTitle}
                   </span>
                   {completedCount > 0 && (
                     <span className="mt-0.5 block tabular-nums text-[9.5px] font-bold text-[#3E7B8C]">
-                      {completedCount}/3 cleared
+                      {completedCount}/{DIFFICULTY_ORDER.length} cleared
                     </span>
                   )}
                 </button>
@@ -177,11 +182,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             })}
           </div>
 
-          {/* 3-Level Difficulty Segmented Picker */}
+          {/* 4-Level Difficulty Segmented Picker (2x2 on narrow mobile so labels never squash) */}
           <div
             role="radiogroup"
             aria-label="Choose difficulty level"
-            className="mb-2 grid grid-cols-3 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
+            className="mb-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
           >
             {DIFFICULTY_ORDER.map((diffId) => {
               const cfg = DIFFICULTY_META[diffId];
@@ -217,10 +222,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                       </svg>
                     </span>
                   )}
-                  <span className="block text-[12px] leading-tight">
+                  <span className="block text-[11.5px] leading-tight">
                     {cfg.roman} · {cfg.label}
                   </span>
-                  <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-75">
+                  <span className="mt-0.5 block tabular-nums text-[10px] font-semibold opacity-75">
                     {cfg.shortSubtitle}
                   </span>
                 </button>
@@ -317,15 +322,11 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 ? 'Already tucked safely in your collection'
                 : item.coverPropId
                 ? 'Interactive Secret · Tap its cover to uncover'
+                : DIFFICULTY_META[difficulty].camoMode
+                ? 'Eagle Eye Camo · Zoom in closely & match its silhouette'
                 : showSilhouette
                 ? 'Master Silhouette · Match its shape in the scene'
-                : sceneId === 'riverside'
-                ? 'Hidden somewhere along the riverside'
-                : sceneId === 'fun_fair'
-                ? 'Hidden somewhere around the autumn fun fair'
-                : sceneId === 'street_market'
-                ? 'Hidden somewhere along the autumn street market'
-                : 'Hidden inside the common room & apothecary'}
+                : SCENES_MANIFEST[sceneId].locationPhrase}
             </p>
 
             <button
@@ -417,8 +418,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* Diorama Switcher */}
           <div className="mb-4">
-            <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
+              <span className="text-[11px] font-bold text-[#3E7B8C]">{SCENE_ORDER.length} Scenes</span>
+            </div>
+            <div className="grid max-h-[188px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto overscroll-contain pr-1">
               {SCENE_ORDER.map((sid) => {
                 const cfg = SCENES_MANIFEST[sid];
                 const isSelected = sceneId === sid;
@@ -433,10 +437,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
                     }`}
                   >
-                    <span className="block text-[11.5px] font-extrabold leading-tight">
+                    <span className="block truncate text-[11.5px] font-extrabold leading-tight">
                       {cfg.shortTitle}
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-semibold opacity-85 leading-tight">
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold opacity-85 leading-tight">
                       {cfg.subtitle}
                     </span>
                   </button>
@@ -445,10 +449,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
 
-          {/* 3-Level Difficulty Selector */}
+          {/* 4-Level Difficulty Selector */}
           <div className="mb-4 border-t border-[#2B1D14]/15 pt-3.5">
             <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Difficulty Level</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {DIFFICULTY_ORDER.map((diffId) => {
                 const cfg = DIFFICULTY_META[diffId];
                 const isSelected = difficulty === diffId;
@@ -458,7 +462,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     key={diffId}
                     type="button"
                     onClick={() => onChangeDifficulty(diffId)}
-                    className={`relative rounded-[12px] border-[1.5px] px-2 py-2 text-left transition-colors ${
+                    className={`relative rounded-[12px] border-[1.5px] px-2.5 py-2 text-left transition-colors ${
                       isSelected
                         ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
                         : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
@@ -481,7 +485,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </svg>
                       </span>
                     )}
-                    <span className="block text-[12.5px] font-extrabold">
+                    <span className="block text-[12px] font-extrabold">
                       {cfg.roman} · {cfg.label}
                     </span>
                     <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-85">
@@ -641,7 +645,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                 } as React.CSSProperties
               }
             >
-              {sceneId === 'riverside' ? (
+              {scene.themeIcon === 'leaf' || scene.themeIcon === 'tree' || scene.themeIcon === 'tent' ? (
                 <>
                   <path
                     d="M-10,0 Q0,-10 10,0 Q0,9 -10,0 Z"
@@ -651,14 +655,14 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                   />
                   <line x1="-8" y1="0" x2="8" y2="0" stroke="#2B1D14" strokeWidth="1" />
                 </>
-              ) : sceneId === 'fun_fair' ? (
+              ) : scene.themeIcon === 'ferris' || scene.themeIcon === 'ball' ? (
                 <polygon
                   points="-10,-7 10,-7 0,10"
                   fill={idx % 3 === 0 ? '#3E7B8C' : mote.color}
                   stroke="#2B1D14"
                   strokeWidth="1.5"
                 />
-              ) : sceneId === 'street_market' ? (
+              ) : scene.themeIcon === 'awning' || scene.themeIcon === 'bag' || scene.themeIcon === 'tag' ? (
                 <polygon
                   points="0,-10 9,0 0,10 -9,0"
                   fill={idx % 3 === 0 ? '#3E7B8C' : mote.color}
@@ -699,59 +703,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
 
             <div className="flex h-[58px] w-[54px] shrink-0 flex-col items-center justify-center rounded-[6px] border-[1.5px] border-dashed border-[#2B1D14] bg-[#E8A838] text-[#2B1D14]">
               <svg viewBox="0 0 28 28" className="h-6 w-6">
-                {sceneId === 'riverside' ? (
-                  <>
-                    <path
-                      d="M14,4 C17,9 21,10 22,15 C22,20 18,22 14,22 C10,22 6,20 6,15 C7,10 11,9 14,4 Z"
-                      fill="#FDF6EC"
-                      stroke="#2B1D14"
-                      strokeWidth="1.8"
-                    />
-                    <line x1="14" y1="9" x2="14" y2="25" stroke="#2B1D14" strokeWidth="1.6" />
-                  </>
-                ) : sceneId === 'fun_fair' ? (
-                  <>
-                    <circle
-                      cx="14"
-                      cy="12.5"
-                      r="8"
-                      fill="#FDF6EC"
-                      stroke="#2B1D14"
-                      strokeWidth="1.8"
-                    />
-                    <path
-                      d="M14,4.5 L14,20.5 M6,12.5 L22,12.5 M10,24 L14,14 L18,24"
-                      stroke="#2B1D14"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </>
-                ) : sceneId === 'street_market' ? (
-                  <>
-                    <path
-                      d="M4,12 L7,5 L21,5 L24,12 Z"
-                      fill="#FDF6EC"
-                      stroke="#2B1D14"
-                      strokeWidth="1.8"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M7,13 L7,23 L21,23 L21,13 M5,23 L23,23"
-                      fill="none"
-                      stroke="#2B1D14"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                    />
-                  </>
-                ) : (
-                  <path
-                    d="M14,3 L16.8,11.2 L25,14 L16.8,16.8 L14,25 L11.2,16.8 L3,14 L11.2,11.2 Z"
-                    fill="#FDF6EC"
-                    stroke="#2B1D14"
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                  />
-                )}
+                <SceneCrestIcon kind={scene.themeIcon} />
               </svg>
               <span className="tabular-nums text-[10.5px] font-extrabold leading-none">
                 {totalFound}/{totalFound}
@@ -919,21 +871,26 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
                 } as React.CSSProperties
               }
             >
-              {sceneId === 'riverside' ? (
+              {SCENES_MANIFEST[sceneId].themeIcon === 'leaf' ||
+              SCENES_MANIFEST[sceneId].themeIcon === 'tree' ||
+              SCENES_MANIFEST[sceneId].themeIcon === 'tent' ? (
                 <path
                   d="M-6,0 Q0,-6 6,0 Q0,5 -6,0 Z"
                   fill={mote.color}
                   stroke="#2B1D14"
                   strokeWidth="1.2"
                 />
-              ) : sceneId === 'fun_fair' ? (
+              ) : SCENES_MANIFEST[sceneId].themeIcon === 'ferris' ||
+                SCENES_MANIFEST[sceneId].themeIcon === 'ball' ? (
                 <polygon
                   points="-5,-4 5,-4 0,6"
                   fill={mote.color}
                   stroke="#2B1D14"
                   strokeWidth="1.2"
                 />
-              ) : sceneId === 'street_market' ? (
+              ) : SCENES_MANIFEST[sceneId].themeIcon === 'awning' ||
+                SCENES_MANIFEST[sceneId].themeIcon === 'bag' ||
+                SCENES_MANIFEST[sceneId].themeIcon === 'tag' ? (
                 <polygon
                   points="0,-6 5,0 0,6 -5,0"
                   fill={mote.color}
@@ -1020,7 +977,9 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
         className="absolute left-0 top-0"
       >
         <svg viewBox="-16 -16 32 32" className="h-9 w-9 drop-shadow-[0_3px_8px_rgba(232,168,56,0.65)]">
-          {sceneId === 'riverside' ? (
+          {SCENES_MANIFEST[sceneId].themeIcon === 'leaf' ||
+          SCENES_MANIFEST[sceneId].themeIcon === 'tree' ||
+          SCENES_MANIFEST[sceneId].themeIcon === 'tent' ? (
             <>
               <path
                 d="M-13,0 Q0,-13 13,0 Q0,11 -13,0 Z"
@@ -1030,14 +989,17 @@ export const EffectsLayer: React.FC<EffectsLayerProps> = ({
               />
               <line x1="-10" y1="0" x2="10" y2="0" stroke="#2B1D14" strokeWidth="1.2" />
             </>
-          ) : sceneId === 'fun_fair' ? (
+          ) : SCENES_MANIFEST[sceneId].themeIcon === 'ferris' ||
+            SCENES_MANIFEST[sceneId].themeIcon === 'ball' ? (
             <polygon
               points="-11,-9 11,-9 0,13"
               fill="#E8A838"
               stroke="#2B1D14"
               strokeWidth="1.8"
             />
-          ) : sceneId === 'street_market' ? (
+          ) : SCENES_MANIFEST[sceneId].themeIcon === 'awning' ||
+            SCENES_MANIFEST[sceneId].themeIcon === 'bag' ||
+            SCENES_MANIFEST[sceneId].themeIcon === 'tag' ? (
             <polygon
               points="0,-13 11,0 0,13 -11,0"
               fill="#E8A838"

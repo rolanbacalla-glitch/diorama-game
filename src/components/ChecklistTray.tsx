@@ -6,8 +6,10 @@ import {
   HiddenItemDef,
   ItemId,
   SceneId,
+  SCENES_MANIFEST,
 } from '../data/sceneManifest';
 import { ItemArtwork } from './ItemArtwork';
+import { SceneCrestIcon } from './SceneCrestIcon';
 
 interface ChecklistTrayProps {
   sceneId: SceneId;
@@ -109,74 +111,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
             className="h-5 w-5 shrink-0 sm:mb-0.5"
             aria-hidden="true"
           >
-            {sceneId === 'riverside' ? (
-              <>
-                <path
-                  d="M14,3 C17,8 22,9 23,14 C23,19 18,22 14,22 C10,22 5,19 5,14 C6,9 11,8 14,3 Z"
-                  fill="#FDF6EC"
-                  stroke="#2B1D14"
-                  strokeWidth="1.9"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M14,8 L14,25 M14,14 L18,11 M14,17 L10,14"
-                  stroke="#2B1D14"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </>
-            ) : sceneId === 'fun_fair' ? (
-              <>
-                <circle
-                  cx="14"
-                  cy="12.5"
-                  r="8"
-                  fill="#FDF6EC"
-                  stroke="#2B1D14"
-                  strokeWidth="1.9"
-                />
-                <path
-                  d="M14,4.5 L14,20.5 M6,12.5 L22,12.5 M8.5,7 L19.5,18 M19.5,7 L8.5,18 M10,24 L14,14 L18,24"
-                  stroke="#2B1D14"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="14" cy="12.5" r="2.2" fill="#E8A838" stroke="#2B1D14" strokeWidth="1.4" />
-              </>
-            ) : sceneId === 'street_market' ? (
-              <>
-                <path
-                  d="M4,12 L7,5 L21,5 L24,12 Z"
-                  fill="#FDF6EC"
-                  stroke="#2B1D14"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M4,12 C4,15 8,15 9,12 C10,15 13,15 14,12 C15,15 18,15 19,12 C20,15 24,15 24,12"
-                  fill="#FDF6EC"
-                  stroke="#2B1D14"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M7,14 L7,23 L21,23 L21,14 M5,23 L23,23"
-                  fill="none"
-                  stroke="#2B1D14"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </>
-            ) : (
-              <path
-                d="M14,3 L17,11 L25,14 L17,17 L14,25 L11,17 L3,14 L11,11 Z"
-                fill="#FDF6EC"
-                stroke="#2B1D14"
-                strokeWidth="1.9"
-                strokeLinejoin="round"
-              />
-            )}
+            <SceneCrestIcon kind={SCENES_MANIFEST[sceneId].themeIcon} />
           </svg>
 
           <div className="tray-pill-counts">
@@ -204,7 +139,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
             aria-hidden="true"
             title={`Level ${diffConfig.levelNumber}: ${diffConfig.label}`}
           >
-            {[1, 2, 3].map((dot) => (
+            {[1, 2, 3, 4].map((dot) => (
               <span
                 key={dot}
                 className={`block h-[5px] w-[5px] rounded-full border border-[#2B1D14] ${
