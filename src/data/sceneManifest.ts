@@ -1498,7 +1498,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Harvest Bounty Found!',
     completionBody:
       'Golden apples are crated in the orchard while chimney smoke curls softly above the stone farmhouse.',
-    imageUrl: '/assets/aistudio/farm_sharp.webp',
+    imageUrl: '/assets/aistudio/farm_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1538,7 +1538,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Wild Wonders Spotted!',
     completionBody:
       'Giraffes nibble golden leaves and penguins splash happily before the park gates close at dusk.',
-    imageUrl: '/assets/aistudio/zoo_sharp.webp',
+    imageUrl: '/assets/aistudio/zoo_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1578,7 +1578,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Bon Appétit!',
     completionBody:
       'Wood-fired pizzas, steaming noodle bowls, and warm croissants keep the lantern-lit terrace glowing.',
-    imageUrl: '/assets/aistudio/restaurants_sharp.webp',
+    imageUrl: '/assets/aistudio/restaurants_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1618,7 +1618,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Gold Star Scholars!',
     completionBody:
       'Watercolour paintings are dry and science journals are neat just as the afternoon bell rings.',
-    imageUrl: '/assets/aistudio/classroom_sharp.webp',
+    imageUrl: '/assets/aistudio/classroom_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1220 },
@@ -1658,7 +1658,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Campfire Cozy!',
     completionBody:
       'Marshmallows are golden-toasted and starlight reflects gently across the pinewood lake.',
-    imageUrl: '/assets/aistudio/camp_sharp.webp',
+    imageUrl: '/assets/aistudio/camp_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1698,7 +1698,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Supper Is Served!',
     completionBody:
       'Golden lattice pie is cooling on the block and warm chamomile tea is steeped at the corner table.',
-    imageUrl: '/assets/aistudio/kitchen_sharp.webp',
+    imageUrl: '/assets/aistudio/kitchen_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1738,7 +1738,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'A Breezy Park Stroll!',
     completionBody:
       'Music floats gently from the wooden bandstand while swans glide across the shimmering pond.',
-    imageUrl: '/assets/aistudio/park_sharp.webp',
+    imageUrl: '/assets/aistudio/park_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1778,7 +1778,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Full-Time Glory!',
     completionBody:
       'Autumn United lift the brass cup as scarves wave and floodlights warm the cheering grandstands.',
-    imageUrl: '/assets/aistudio/stadium_sharp.webp',
+    imageUrl: '/assets/aistudio/stadium_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1220 },
@@ -1818,7 +1818,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'All Wrapped Up!',
     completionBody:
       'Ribbons are tied neat and golden lantern light dances across the toy shelves and rocking horse.',
-    imageUrl: '/assets/aistudio/shop_sharp.webp',
+    imageUrl: '/assets/aistudio/shop_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1240 },
@@ -1858,7 +1858,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Bravo, Encore!',
     completionBody:
       'Warm strings, brass echoes, and autumn sunlight linger across the conservatory.',
-    imageUrl: '/assets/aistudio/music_room_sharp.webp',
+    imageUrl: '/assets/aistudio/music_room_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1220 },
@@ -1898,7 +1898,7 @@ export const SCENES_MANIFEST: Record<SceneId, SceneDefinition> = {
     completionHeading: 'Atrium Adventures Complete!',
     completionBody:
       'The Victorian atrium clock chimes softly while wrapped parcels and pastries head home.',
-    imageUrl: '/assets/aistudio/shopping_centre_sharp.webp',
+    imageUrl: '/assets/aistudio/shopping_centre_sharp.webp?v=2',
     worldWidth: 1792,
     worldHeight: 2400,
     defaultFocus: { x: 896, y: 1220 },
