@@ -24,22 +24,27 @@ interface TitleScreenProps {
   sceneId: SceneId;
   difficulty: DifficultyLevel;
   completedKeys: Set<ProgressKey>;
+  disableShortcuts?: boolean;
   onSelectScene: (sceneId: SceneId) => void;
   onSelectDifficulty: (difficulty: DifficultyLevel) => void;
   onStart: () => void;
+  onOpenRoadmap: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   sceneId,
   difficulty,
   completedKeys,
+  disableShortcuts = false,
   onSelectScene,
   onSelectDifficulty,
   onStart,
+  onOpenRoadmap,
 }) => {
   const activeDiff = DIFFICULTY_META[difficulty];
 
   useEffect(() => {
+    if (disableShortcuts) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -48,7 +53,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onStart]);
+  }, [disableShortcuts, onStart]);
 
   return (
     <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain">
@@ -247,6 +252,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             Start Level {activeDiff.roman} · {activeDiff.label}
           </button>
 
+          {/* Roadmap & Google Drive Export CTA */}
+          <button
+            type="button"
+            onClick={onOpenRoadmap}
+            className="mt-2 w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-4 py-2 text-[12.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-colors hover:bg-[#EFE5D6] active:translate-y-[1px]"
+          >
+            Game Roadmap · Save to Google Drive
+          </button>
+
           {/* Single flat control-hint line */}
           <p className="mt-2 text-center text-[11px] font-semibold text-[#2B1D14]/68 sm:text-[11.5px]">
             Drag to pan · Pinch or scroll to zoom · Hold any tile for a clue
@@ -360,6 +374,7 @@ interface SettingsModalProps {
   onToggleHighContrast: () => void;
   onToggleReducedMotion: () => void;
   onShuffleNewMix: () => void;
+  onOpenRoadmap: () => void;
   onReturnTitle: () => void;
 }
 
@@ -377,6 +392,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleHighContrast,
   onToggleReducedMotion,
   onShuffleNewMix,
+  onOpenRoadmap,
   onReturnTitle,
 }) => (
   <AnimatePresence>
@@ -552,20 +568,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* Utility Actions */}
-          <div className="mt-4 flex gap-2.5 border-t border-[#2B1D14]/15 pt-4">
+          <div className="mt-4 space-y-2 border-t border-[#2B1D14]/15 pt-4">
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={onShuffleNewMix}
+                className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2.5 text-[13.5px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#DDA032] active:translate-y-[1px]"
+              >
+                New Mix · #{roundNumber + 1}
+              </button>
+              <button
+                type="button"
+                onClick={onReturnTitle}
+                className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
+              >
+                Title Screen
+              </button>
+            </div>
             <button
               type="button"
-              onClick={onShuffleNewMix}
-              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2.5 text-[13.5px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#DDA032] active:translate-y-[1px]"
+              onClick={onOpenRoadmap}
+              className="w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2 text-[13px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
             >
-              New Mix · #{roundNumber + 1}
-            </button>
-            <button
-              type="button"
-              onClick={onReturnTitle}
-              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
-            >
-              Title Screen
+              Game Roadmap · Save to Google Drive
             </button>
           </div>
         </motion.div>
