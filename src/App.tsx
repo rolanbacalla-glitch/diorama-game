@@ -29,7 +29,6 @@ import {
   SparkleEffect,
   TitleScreen,
 } from './components/Overlays';
-import { RoadmapDriveModal } from './components/RoadmapDriveModal';
 
 type GameState = 'TITLE' | 'PLAYING' | 'COMPLETED';
 
@@ -99,7 +98,6 @@ export default function App() {
     return false;
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [roadmapOpen, setRoadmapOpen] = useState(false);
   const [inspectedItem, setInspectedItem] = useState<HiddenItemDef | null>(null);
 
   // Visual feedback & hint state
@@ -894,13 +892,9 @@ export default function App() {
     openLevelOrDealFreshIfComplete(sceneId, difficulty);
   }, [difficulty, openLevelOrDealFreshIfComplete, sceneId]);
 
-  // Keyboard shortcuts during active play & roadmap modal escape
+  // Keyboard shortcuts during active play
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && roadmapOpen) {
-        setRoadmapOpen(false);
-        return;
-      }
       if (gameState !== 'PLAYING') return;
       if (e.key === 'Escape') {
         if (inspectedItem) {
@@ -908,7 +902,7 @@ export default function App() {
         } else {
           setSettingsOpen((o) => !o);
         }
-      } else if (!settingsOpen && !inspectedItem && !roadmapOpen) {
+      } else if (!settingsOpen && !inspectedItem) {
         if (e.key === 'h' || e.key === 'H') {
           triggerHint();
         } else if (e.key === 'r' || e.key === 'R') {
@@ -925,7 +919,6 @@ export default function App() {
     handleResetZoom,
     handleToggleAudio,
     inspectedItem,
-    roadmapOpen,
     settingsOpen,
     triggerHint,
   ]);
@@ -1009,7 +1002,6 @@ export default function App() {
           sceneId={sceneId}
           difficulty={difficulty}
           completedKeys={completedKeys}
-          disableShortcuts={roadmapOpen}
           onSelectScene={(nextScene) => {
             soundEngine.playUiClick();
             setSceneId(nextScene);
@@ -1021,10 +1013,6 @@ export default function App() {
             setDifficulty(nextDiff);
           }}
           onStart={handleStartGame}
-          onOpenRoadmap={() => {
-            soundEngine.playUiClick();
-            setRoadmapOpen(true);
-          }}
         />
       )}
 
@@ -1067,24 +1055,10 @@ export default function App() {
           soundEngine.playUiClick();
           dealFreshRound(sceneId, difficulty);
         }}
-        onOpenRoadmap={() => {
-          soundEngine.playUiClick();
-          setSettingsOpen(false);
-          setRoadmapOpen(true);
-        }}
         onReturnTitle={() => {
           soundEngine.playUiClick();
           setSettingsOpen(false);
           setGameState('TITLE');
-        }}
-      />
-
-      {/* Phased Game Roadmap & Google Drive Export Modal */}
-      <RoadmapDriveModal
-        isOpen={roadmapOpen}
-        onClose={() => {
-          soundEngine.playUiClick();
-          setRoadmapOpen(false);
         }}
       />
 
