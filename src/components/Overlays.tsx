@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   DIFFICULTY_META,
@@ -16,49 +16,6 @@ import {
 } from '../data/sceneManifest';
 import { ItemArtwork } from './ItemArtwork';
 import { SceneCrestIcon } from './SceneCrestIcon';
-
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function useModalFocusTrap(isOpen: boolean, containerRef: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const container = containerRef.current;
-
-    const rafId = requestAnimationFrame(() => {
-      if (container) {
-        container.focus({ preventScroll: true });
-      }
-    });
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !container) return;
-      const focusables = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey) {
-        if (document.activeElement === first || !container.contains(document.activeElement)) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
-      if (prevFocused && prevFocused.isConnected) {
-        prevFocused.focus({ preventScroll: true });
-      }
-    };
-  }, [containerRef, isOpen]);
-}
 
 /* ============================================================================
  * 1. TITLE SCREEN OVERLAY (staged cleanly over the live panning diorama)
@@ -322,8 +279,6 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
   onClose,
 }) => {
   const showSilhouette = DIFFICULTY_META[difficulty].silhouetteTiles && !isCollected;
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  useModalFocusTrap(Boolean(item), dialogRef);
 
   return (
     <AnimatePresence>
@@ -341,14 +296,12 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           aria-label={`Inspecting ${item.name}`}
         >
           <motion.div
-            ref={dialogRef}
-            tabIndex={-1}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[calc(100dvh-28px)] w-full max-w-[304px] flex-col overflow-hidden rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14] focus:outline-none"
+            className="relative flex max-h-[calc(100dvh-28px)] w-full max-w-[304px] flex-col overflow-hidden rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14]"
           >
             <div className="overflow-y-auto overscroll-contain p-4 text-center sm:p-5">
               <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
@@ -430,11 +383,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleReducedMotion,
   onShuffleNewMix,
   onReturnTitle,
-}) => {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  useModalFocusTrap(isOpen, dialogRef);
-
-  return (
+}) => (
   <AnimatePresence>
     {isOpen && (
       <motion.div
@@ -450,14 +399,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         aria-labelledby="settings-title"
       >
         <motion.div
-          ref={dialogRef}
-          tabIndex={-1}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="relative flex max-h-[88dvh] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14] focus:outline-none"
+          className="relative flex max-h-[88dvh] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14]"
         >
           {/* Fixed Modal Header */}
           <div className="flex shrink-0 items-center justify-between border-b border-[#2B1D14]/15 bg-[#FDF6EC] px-4 py-3 sm:px-5 sm:py-3.5">
@@ -476,7 +423,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </button>
           </div>
 
-          {/* Single Scrollable Content Region (avoids nested scroll/compositor bugs on Android Chrome) */}
+          {/* Scrollable Content Region */}
           <div className="flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
             {/* Diorama Switcher */}
             <div className="mb-4">
@@ -484,7 +431,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className="text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
                 <span className="text-[11px] font-bold text-[#3E7B8C]">{SCENE_ORDER.length} Scenes</span>
               </div>
-              <div className="grid grid-cols-2 min-[350px]:grid-cols-3 gap-1.5 sm:gap-2">
+              <div className="grid max-h-[188px] grid-cols-2 min-[350px]:grid-cols-3 gap-1.5 overflow-y-auto overscroll-contain pr-0.5 sm:gap-2">
                 {SCENE_ORDER.map((sid) => {
                   const cfg = SCENES_MANIFEST[sid];
                   const isSelected = sceneId === sid;
@@ -635,8 +582,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       </motion.div>
     )}
   </AnimatePresence>
-  );
-};
+);
 
 /* ============================================================================
  * 4. SCENE COMPLETION POSTCARD + DRIFTING AUTUMN LEAVES / GOLDEN MOTES
@@ -678,8 +624,6 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
   const diffCfg = DIFFICULTY_META[difficulty];
   const nextDiffId = getNextDifficulty(difficulty);
   const nextDiffCfg = nextDiffId ? DIFFICULTY_META[nextDiffId] : null;
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  useModalFocusTrap(true, dialogRef);
 
   return (
     <div
@@ -750,12 +694,10 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
 
       {/* Cozy Illustrated Completion Card */}
       <motion.div
-        ref={dialogRef}
-        tabIndex={-1}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex max-h-[calc(100dvh-28px)] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14] focus:outline-none"
+        className="relative z-10 flex max-h-[calc(100dvh-28px)] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14]"
       >
         <div className="overflow-y-auto overscroll-contain p-4 sm:p-5">
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27] p-4">

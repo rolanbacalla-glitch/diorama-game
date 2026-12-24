@@ -66,7 +66,6 @@ interface SavedState {
   completedKeys: string[];
   isMuted?: boolean;
   highContrastAssist?: boolean;
-  reducedMotion?: boolean;
 }
 
 function loadSavedState(): SavedState | null {
@@ -82,7 +81,6 @@ function loadSavedState(): SavedState | null {
       isMuted: typeof parsed.isMuted === 'boolean' ? parsed.isMuted : undefined,
       highContrastAssist:
         typeof parsed.highContrastAssist === 'boolean' ? parsed.highContrastAssist : undefined,
-      reducedMotion: typeof parsed.reducedMotion === 'boolean' ? parsed.reducedMotion : undefined,
     };
   } catch {
     return null;
@@ -138,9 +136,6 @@ export default function App() {
     () => savedRef.current?.highContrastAssist ?? false
   );
   const [reducedMotion, setReducedMotion] = useState(() => {
-    if (savedRef.current?.reducedMotion !== undefined) {
-      return savedRef.current.reducedMotion;
-    }
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
@@ -258,15 +253,14 @@ export default function App() {
     soundEngine.setMuted(isMuted);
   }, [isMuted]);
 
-  // Persist completed level keys & accessibility preferences in localStorage
+  // Persist completed level keys & sound/assist preferences in localStorage
   useEffect(() => {
     saveState({
       completedKeys: Array.from(completedKeys),
       isMuted,
       highContrastAssist,
-      reducedMotion,
     });
-  }, [completedKeys, highContrastAssist, isMuted, reducedMotion]);
+  }, [completedKeys, highContrastAssist, isMuted]);
 
   // Cancel any pending timers or in-flight hint request on unmount
   useEffect(() => {
@@ -655,52 +649,6 @@ export default function App() {
       openedCovers,
       spawnSparkle,
     ]
-  );
-
-  // Keyboard-accessible collection & cover reveal helpers for DioramaStage
-  const worldToScreen = useCallback(
-    (wx: number, wy: number) => {
-      const stageRect = stageRef.current?.getBoundingClientRect();
-      const cam = cameraRef.current;
-      const effScale = getBaseScale() * cam.zoom;
-      return {
-        x: (stageRect?.left ?? 0) + cam.tx + wx * effScale,
-        y: (stageRect?.top ?? 0) + cam.ty + wy * effScale,
-      };
-    },
-    [getBaseScale]
-  );
-
-  const handleKeyboardSelectItem = useCallback(
-    (item: HiddenItemDef) => {
-      if (gameState !== 'PLAYING') return;
-      const pt = worldToScreen(item.x, item.y);
-      collectItem(item, pt.x, pt.y);
-    },
-    [collectItem, gameState, worldToScreen]
-  );
-
-  const handleKeyboardOpenCover = useCallback(
-    (coverId: CoverPropId) => {
-      if (gameState !== 'PLAYING' || openedCovers.has(coverId)) return;
-      const cover = activeScene.coverProps.find((cp) => cp.id === coverId);
-      if (!cover) return;
-      setProgressByKey((prev) => {
-        const nextCovers = new Set(prev[activeKey].openedCovers);
-        nextCovers.add(cover.id);
-        return {
-          ...prev,
-          [activeKey]: {
-            ...prev[activeKey],
-            openedCovers: nextCovers,
-          },
-        };
-      });
-      const pt = worldToScreen(cover.x, cover.y);
-      soundEngine.playCoverReveal(cover.soundType);
-      spawnSparkle(pt.x, pt.y, 'collect');
-    },
-    [activeKey, activeScene.coverProps, gameState, openedCovers, spawnSparkle, worldToScreen]
   );
 
   // Pointer Events on the Diorama Stage (8px Pan vs Tap + Two-Finger Pinch + Inertia)
@@ -1180,9 +1128,6 @@ export default function App() {
             highContrastAssist={highContrastAssist}
             hintTarget={hintTarget}
             isCompleted={gameState === 'COMPLETED'}
-            isPlaying={gameState === 'PLAYING' && !settingsOpen && !inspectedItem}
-            onKeyboardSelectItem={handleKeyboardSelectItem}
-            onKeyboardOpenCover={handleKeyboardOpenCover}
           />
         </div>
       </main>
