@@ -30,7 +30,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
     >
       <nav
         aria-label="Game controls"
-        className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC]/94 px-3 py-2 shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14] backdrop-blur-md"
+        className="pointer-events-auto flex items-center gap-2 sm:gap-2.5 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] px-3 py-2 shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14]"
       >
         {/* 1. Hint Button (Brass Magnifier, Burnt Amber #D96B27 fill) */}
         <button

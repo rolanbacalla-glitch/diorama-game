@@ -53,19 +53,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [onStart]);
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain">
-      {/* Gentle top/bottom vignettes for crisp legibility */}
+    <div className="fixed inset-0 z-30">
+      {/* Gentle top/bottom vignettes outside the scroll layer so they never flicker and keep the diorama clearly visible */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[44%] bg-gradient-to-b from-[#FDF6EC]/95 via-[#FDF6EC]/62 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[28%] bg-gradient-to-b from-[#FDF6EC]/85 via-[#FDF6EC]/35 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#2B1D14]/52 via-[#2B1D14]/18 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#2B1D14]/42 via-[#2B1D14]/14 to-transparent"
       />
 
+      <div className="relative z-10 h-full overflow-y-auto overscroll-contain">
       <div
-        className="relative z-10 flex min-h-full flex-col items-center justify-between gap-3 px-3 sm:px-4"
+        className="flex min-h-full flex-col items-center justify-between gap-3 px-3 sm:px-4"
         style={{
           paddingTop: 'max(env(safe-area-inset-top, 0px), 12px)',
           paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)',
@@ -140,7 +141,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC]/96 p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14] backdrop-blur-md"
+        className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14]"
       >
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
           {/* 15-Diorama Switcher (compact scrollable grid) */}
@@ -255,6 +256,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           </p>
         </div>
       </motion.div>
+      </div>
       </div>
     </div>
   );

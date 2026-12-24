@@ -348,17 +348,14 @@ export default function App() {
     [applyCameraTransform, reducedMotion]
   );
 
-  // Preload only the active diorama + next diorama in the background to save mobile bandwidth
+  // Preload the next diorama in the background to save mobile bandwidth
   useEffect(() => {
     const nextId = getOtherSceneId(sceneId);
-    [SCENES_MANIFEST[sceneId].imageUrl, SCENES_MANIFEST[nextId].imageUrl].forEach((url) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    });
+    const img = new Image();
+    img.src = SCENES_MANIFEST[nextId].imageUrl;
   }, [sceneId]);
 
-  // Observe stage container size & maintain clean boundary clamping on resize
+  // Observe stage container size & maintain clean framing/clamping on resize
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -372,10 +369,10 @@ export default function App() {
           cameraRef.current.tx === 0 &&
           cameraRef.current.ty === 0;
         stageSizeRef.current = { width: rect.width, height: rect.height };
-        if (isFirst) {
+        if (isFirst || gameState === 'TITLE') {
           const focus = SCENES_MANIFEST[sceneId].defaultFocus;
-          const initial = getCenteredCamera(focus.x, focus.y, 1.0);
-          applyCameraTransform(initial, true);
+          const targetZoom = gameState === 'TITLE' && !reducedMotion ? 1.12 : 1.0;
+          applyCameraTransform(getCenteredCamera(focus.x, focus.y, targetZoom), true);
         } else {
           const clamped = clampCamera(
             cameraRef.current.tx,
@@ -391,12 +388,30 @@ export default function App() {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [applyCameraTransform, clampCamera, getCenteredCamera, sceneId]);
+  }, [applyCameraTransform, clampCamera, gameState, getCenteredCamera, reducedMotion, sceneId]);
+
+  // Always reset & center the diorama cleanly whenever entering the Home/Title screen or switching its scene
+  useEffect(() => {
+    if (gameState !== 'TITLE') return;
+    tweenRef.current = null;
+    velocityRef.current = { vx: 0, vy: 0 };
+    const el = stageRef.current;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        stageSizeRef.current = { width: rect.width, height: rect.height };
+      }
+    }
+    const focus = SCENES_MANIFEST[sceneId].defaultFocus;
+    const targetZoom = reducedMotion ? 1.0 : 1.12;
+    applyCameraTransform(getCenteredCamera(focus.x, focus.y, targetZoom), true);
+  }, [applyCameraTransform, gameState, getCenteredCamera, reducedMotion, sceneId]);
 
   // Main 60fps animation loop (paused automatically when tab/app is hidden)
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
+    const titleStartTs = lastTs;
     let isHidden = typeof document !== 'undefined' ? document.hidden : false;
 
     const tick = (now: number) => {
@@ -408,11 +423,12 @@ export default function App() {
       lastTs = now;
 
       if (gameState === 'TITLE' && !reducedMotion) {
-        const t = now * 0.00022;
+        // Start smoothly from (0, 0) offset so returning to Home never snaps/jumps
+        const elapsed = (now - titleStartTs) * 0.00022;
         const base = SCENES_MANIFEST[sceneId].defaultFocus;
-        const focusX = base.x + Math.sin(t) * 200;
-        const focusY = base.y + Math.cos(t * 0.8) * 145;
-        const cam = getCenteredCamera(focusX, focusY, 1.18);
+        const focusX = base.x + Math.sin(elapsed) * 180;
+        const focusY = base.y + Math.sin(elapsed * 0.8) * 120;
+        const cam = getCenteredCamera(focusX, focusY, 1.12);
         applyCameraTransform(cam, false);
       } else if (tweenRef.current) {
         const tw = tweenRef.current;
@@ -1114,8 +1130,6 @@ export default function App() {
             width: worldW,
             height: worldH,
             transformOrigin: '0 0',
-            backfaceVisibility: 'hidden',
-            contain: 'layout style paint',
           }}
         >
           <DioramaStage
@@ -1157,8 +1171,6 @@ export default function App() {
           onSelectScene={(nextScene) => {
             soundEngine.playUiClick();
             setSceneId(nextScene);
-            const focus = SCENES_MANIFEST[nextScene].defaultFocus;
-            applyCameraTransform(getCenteredCamera(focus.x, focus.y, 1.15), false);
           }}
           onSelectDifficulty={(nextDiff) => {
             soundEngine.playUiClick();
@@ -1181,39 +1193,44 @@ export default function App() {
       />
 
       {/* Scene, Difficulty & Accessibility Settings Modal */}
-      <SettingsModal
-        isOpen={settingsOpen}
-        sceneId={sceneId}
-        difficulty={difficulty}
-        roundNumber={activeRoundNumber}
-        completedKeys={completedKeys}
-        highContrastAssist={highContrastAssist}
-        reducedMotion={reducedMotion}
-        onClose={() => {
-          soundEngine.playUiClick();
-          setSettingsOpen(false);
-        }}
-        onChangeScene={handleSwitchSceneInSettings}
-        onChangeDifficulty={handleChangeDifficultyInSettings}
-        onToggleHighContrast={() => {
-          soundEngine.playUiClick();
-          setHighContrastAssist((v) => !v);
-        }}
-        onToggleReducedMotion={() => {
-          soundEngine.playUiClick();
-          setReducedMotion((v) => !v);
-        }}
-        onShuffleNewMix={() => {
-          soundEngine.playUiClick();
-          dealFreshRound(sceneId, difficulty);
-        }}
-        onReturnTitle={() => {
-          soundEngine.playUiClick();
-          clearTransientEffects();
-          setSettingsOpen(false);
-          setGameState('TITLE');
-        }}
-      />
+      {gameState !== 'TITLE' && (
+        <SettingsModal
+          isOpen={settingsOpen}
+          sceneId={sceneId}
+          difficulty={difficulty}
+          roundNumber={activeRoundNumber}
+          completedKeys={completedKeys}
+          highContrastAssist={highContrastAssist}
+          reducedMotion={reducedMotion}
+          onClose={() => {
+            soundEngine.playUiClick();
+            setSettingsOpen(false);
+          }}
+          onChangeScene={handleSwitchSceneInSettings}
+          onChangeDifficulty={handleChangeDifficultyInSettings}
+          onToggleHighContrast={() => {
+            soundEngine.playUiClick();
+            setHighContrastAssist((v) => !v);
+          }}
+          onToggleReducedMotion={() => {
+            soundEngine.playUiClick();
+            setReducedMotion((v) => !v);
+          }}
+          onShuffleNewMix={() => {
+            soundEngine.playUiClick();
+            dealFreshRound(sceneId, difficulty);
+          }}
+          onReturnTitle={() => {
+            soundEngine.playUiClick();
+            clearTransientEffects();
+            tweenRef.current = null;
+            velocityRef.current = { vx: 0, vy: 0 };
+            setInspectedItem(null);
+            setSettingsOpen(false);
+            setGameState('TITLE');
+          }}
+        />
+      )}
 
       {/* Scene Completion Celebration Card */}
       {gameState === 'COMPLETED' && (
@@ -1242,7 +1259,7 @@ export default function App() {
             bottom: 'calc(max(env(safe-area-inset-bottom, 0px), 14px) + 76px)',
           }}
         >
-          <div className="max-w-md rounded-2xl border-[1.5px] border-[#2B1D14] bg-[#FDF6EC]/95 px-4 py-2.5 text-center text-sm font-medium text-[#2B1D14] shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14] backdrop-blur-md">
+          <div className="max-w-md rounded-2xl border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] px-4 py-2.5 text-center text-sm font-medium text-[#2B1D14] shadow-[0_6px_20px_rgba(43,29,20,0.18),0_2px_0_#2B1D14]">
             {aiHintText}
           </div>
         </div>

@@ -73,7 +73,7 @@ export const ChecklistTray: React.FC<ChecklistTrayProps> = ({
 
   return (
     <header
-      className="relative z-20 shrink-0 w-full border-b-2 border-[#2B1D14] bg-[#FDF6EC]/96 backdrop-blur-md shadow-[0_4px_14px_rgba(43,29,20,0.1)]"
+      className="relative z-20 shrink-0 w-full border-b-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_4px_14px_rgba(43,29,20,0.1)]"
       style={{
         paddingTop: 'max(env(safe-area-inset-top, 0px), 8px)',
         paddingBottom: '8px',
