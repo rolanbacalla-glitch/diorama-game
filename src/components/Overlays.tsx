@@ -26,17 +26,11 @@ function useModalFocusTrap(isOpen: boolean, containerRef: React.RefObject<HTMLEl
     const prevFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const container = containerRef.current;
 
-    const focusFirst = () => {
-      if (!container) return;
-      const focusables = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-      if (focusables.length > 0) {
-        focusables[0].focus();
-      } else {
-        container.focus();
+    const rafId = requestAnimationFrame(() => {
+      if (container) {
+        container.focus({ preventScroll: true });
       }
-    };
-
-    const rafId = requestAnimationFrame(focusFirst);
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !container) return;
@@ -60,7 +54,7 @@ function useModalFocusTrap(isOpen: boolean, containerRef: React.RefObject<HTMLEl
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
       if (prevFocused && prevFocused.isConnected) {
-        prevFocused.focus();
+        prevFocused.focus({ preventScroll: true });
       }
     };
   }, [containerRef, isOpen]);
@@ -335,12 +329,13 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
     <AnimatePresence>
       {item && (
         <motion.div
+          key="loupe-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/40 px-5 backdrop-blur-[2px]"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/52 px-5"
           role="dialog"
           aria-modal="true"
           aria-label={`Inspecting ${item.name}`}
@@ -348,49 +343,51 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           <motion.div
             ref={dialogRef}
             tabIndex={-1}
-            initial={{ scale: 0.88, opacity: 0, y: 10 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[calc(100dvh-28px)] w-full max-w-[304px] overflow-y-auto overscroll-contain rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-4 sm:p-5 text-center shadow-[0_14px_34px_rgba(43,29,20,0.32),0_3px_0_#2B1D14] focus:outline-none"
+            className="relative flex max-h-[calc(100dvh-28px)] w-full max-w-[304px] flex-col overflow-hidden rounded-[22px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14] focus:outline-none"
           >
-            <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
-              <svg
-                viewBox="-31 -31 62 62"
-                className="h-[94px] w-[94px] overflow-visible"
-                style={showSilhouette ? { filter: 'url(#ink-silhouette)' } : undefined}
+            <div className="overflow-y-auto overscroll-contain p-4 text-center sm:p-5">
+              <div className="mx-auto mb-3.5 flex h-[126px] w-[126px] items-center justify-center rounded-full border-[5px] border-[#E8A838] bg-[#FFFBF5] shadow-[inset_0_2px_10px_rgba(43,29,20,0.12),0_0_0_2px_#2B1D14]">
+                <svg
+                  viewBox="-31 -31 62 62"
+                  className="h-[94px] w-[94px] overflow-visible"
+                  style={showSilhouette ? { filter: 'url(#ink-silhouette)' } : undefined}
+                >
+                  <ItemArtwork id={item.id} inTray />
+                </svg>
+              </div>
+
+              <h2 className="font-storybook text-[20px] font-bold text-[#2B1D14]">
+                {item.name}
+              </h2>
+              <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-[#2B1D14]/80">
+                {item.clue}
+              </p>
+
+              <p className="mt-2.5 text-[12px] font-bold text-[#3E7B8C]">
+                {isCollected
+                  ? 'Already tucked safely in your collection'
+                  : item.coverPropId
+                  ? 'Interactive Secret · Tap its cover to uncover'
+                  : DIFFICULTY_META[difficulty].camoMode
+                  ? 'Eagle Eye Camo · Zoom in closely & match its silhouette'
+                  : showSilhouette
+                  ? 'Master Silhouette · Match its shape in the scene'
+                  : SCENES_MANIFEST[sceneId].locationPhrase}
+              </p>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-4 w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-4 py-2 text-[14px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform active:translate-y-[1px]"
               >
-                <ItemArtwork id={item.id} inTray />
-              </svg>
+                Close Loupe
+              </button>
             </div>
-
-            <h2 className="font-storybook text-[20px] font-bold text-[#2B1D14]">
-              {item.name}
-            </h2>
-            <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-[#2B1D14]/80">
-              {item.clue}
-            </p>
-
-            <p className="mt-2.5 text-[12px] font-bold text-[#3E7B8C]">
-              {isCollected
-                ? 'Already tucked safely in your collection'
-                : item.coverPropId
-                ? 'Interactive Secret · Tap its cover to uncover'
-                : DIFFICULTY_META[difficulty].camoMode
-                ? 'Eagle Eye Camo · Zoom in closely & match its silhouette'
-                : showSilhouette
-                ? 'Master Silhouette · Match its shape in the scene'
-                : SCENES_MANIFEST[sceneId].locationPhrase}
-            </p>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-4 w-full rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-4 py-2 text-[14px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] transition-transform active:translate-y-[1px]"
-            >
-              Close Loupe
-            </button>
           </motion.div>
         </motion.div>
       )}
@@ -441,12 +438,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   <AnimatePresence>
     {isOpen && (
       <motion.div
+        key="settings-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.16 }}
         onClick={onClose}
-        className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/42 px-4 backdrop-blur-[2px]"
+        className="fixed inset-0 z-40 flex items-center justify-center bg-[#2B1D14]/56 px-3 sm:px-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
@@ -454,22 +452,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <motion.div
           ref={dialogRef}
           tabIndex={-1}
-          initial={{ scale: 0.93, opacity: 0, y: 12 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.94, opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[90dvh] w-full max-w-[384px] overflow-y-auto rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-5 shadow-[0_14px_34px_rgba(43,29,20,0.3),0_3px_0_#2B1D14] focus:outline-none"
+          className="relative flex max-h-[88dvh] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_14px_34px_rgba(43,29,20,0.34),0_3px_0_#2B1D14] focus:outline-none"
         >
-          <div className="mb-3.5 flex items-center justify-between border-b border-[#2B1D14]/15 pb-3">
-            <h2 id="settings-title" className="font-storybook text-[21px] font-bold text-[#2B1D14]">
+          {/* Fixed Modal Header */}
+          <div className="flex shrink-0 items-center justify-between border-b border-[#2B1D14]/15 bg-[#FDF6EC] px-4 py-3 sm:px-5 sm:py-3.5">
+            <h2 id="settings-title" className="font-storybook text-[20px] font-bold text-[#2B1D14] sm:text-[21px]">
               Scenes & Difficulty
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] hover:bg-[#EFE5D6]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] text-[#2B1D14] hover:bg-[#EFE5D6]"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4">
                 <path d="M5,5 L15,15 M15,5 L5,15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
@@ -477,157 +476,160 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </button>
           </div>
 
-          {/* Diorama Switcher */}
-          <div className="mb-4">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
-              <span className="text-[11px] font-bold text-[#3E7B8C]">{SCENE_ORDER.length} Scenes</span>
-            </div>
-            <div className="grid max-h-[188px] grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto overscroll-contain pr-1">
-              {SCENE_ORDER.map((sid) => {
-                const cfg = SCENES_MANIFEST[sid];
-                const isSelected = sceneId === sid;
-                return (
-                  <button
-                    key={sid}
-                    type="button"
-                    onClick={() => onChangeScene(sid)}
-                    className={`rounded-[12px] border-[1.5px] px-2 py-2 text-left transition-colors ${
-                      isSelected
-                        ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                        : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                    }`}
-                  >
-                    <span className="block truncate text-[11.5px] font-extrabold leading-tight">
-                      {cfg.shortTitle}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10px] font-semibold opacity-85 leading-tight">
-                      {cfg.subtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 4-Level Difficulty Selector */}
-          <div className="mb-4 border-t border-[#2B1D14]/15 pt-3.5">
-            <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Difficulty Level</p>
-            <div className="grid grid-cols-2 gap-2">
-              {DIFFICULTY_ORDER.map((diffId) => {
-                const cfg = DIFFICULTY_META[diffId];
-                const isSelected = difficulty === diffId;
-                const isCleared = completedKeys.has(getProgressKey(sceneId, diffId));
-                return (
-                  <button
-                    key={diffId}
-                    type="button"
-                    onClick={() => onChangeDifficulty(diffId)}
-                    className={`relative rounded-[12px] border-[1.5px] px-2.5 py-2 text-left transition-colors ${
-                      isSelected
-                        ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
-                        : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/75 hover:border-[#2B1D14]'
-                    }`}
-                  >
-                    {isCleared && (
-                      <span
-                        aria-label="Cleared"
-                        className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#3E7B8C]"
-                      >
-                        <svg viewBox="0 0 12 12" className="h-2.5 w-2.5">
-                          <path
-                            d="M2.5,6.2 L5,8.7 L9.5,3.5"
-                            fill="none"
-                            stroke="#FDF6EC"
-                            strokeWidth="1.9"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+          {/* Single Scrollable Content Region (avoids nested scroll/compositor bugs on Android Chrome) */}
+          <div className="flex-1 overflow-y-auto px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
+            {/* Diorama Switcher */}
+            <div className="mb-4">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-[13px] font-bold text-[#2B1D14]">Playable Diorama</p>
+                <span className="text-[11px] font-bold text-[#3E7B8C]">{SCENE_ORDER.length} Scenes</span>
+              </div>
+              <div className="grid grid-cols-2 min-[350px]:grid-cols-3 gap-1.5 sm:gap-2">
+                {SCENE_ORDER.map((sid) => {
+                  const cfg = SCENES_MANIFEST[sid];
+                  const isSelected = sceneId === sid;
+                  return (
+                    <button
+                      key={sid}
+                      type="button"
+                      onClick={() => onChangeScene(sid)}
+                      className={`rounded-[12px] border-[1.5px] px-2 py-2 text-left transition-colors ${
+                        isSelected
+                          ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
+                          : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/80 hover:border-[#2B1D14]'
+                      }`}
+                    >
+                      <span className="block truncate text-[11px] font-extrabold leading-tight sm:text-[11.5px]">
+                        {cfg.shortTitle}
                       </span>
-                    )}
-                    <span className="block text-[12px] font-extrabold">
-                      {cfg.roman} · {cfg.label}
-                    </span>
-                    <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-85">
-                      {cfg.shortSubtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-[11.5px] font-medium text-[#2B1D14]/72">
-              {DIFFICULTY_META[difficulty].description}
-            </p>
-          </div>
-
-          {/* Accessibility Toggles */}
-          <div className="space-y-3 border-t border-[#2B1D14]/15 pt-3.5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[14px] font-bold text-[#2B1D14]">High-Contrast Assist</p>
-                <p className="text-[12px] text-[#2B1D14]/70">
-                  Soft parchment halo around remaining items
-                </p>
+                      <span className="mt-0.5 block truncate text-[9.5px] font-semibold opacity-80 leading-tight sm:text-[10px]">
+                        {cfg.subtitle}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
+
+            {/* 4-Level Difficulty Selector */}
+            <div className="mb-4 border-t border-[#2B1D14]/15 pt-3.5">
+              <p className="mb-2 text-[13px] font-bold text-[#2B1D14]">Difficulty Level</p>
+              <div className="grid grid-cols-2 gap-2">
+                {DIFFICULTY_ORDER.map((diffId) => {
+                  const cfg = DIFFICULTY_META[diffId];
+                  const isSelected = difficulty === diffId;
+                  const isCleared = completedKeys.has(getProgressKey(sceneId, diffId));
+                  return (
+                    <button
+                      key={diffId}
+                      type="button"
+                      onClick={() => onChangeDifficulty(diffId)}
+                      className={`relative rounded-[12px] border-[1.5px] px-2.5 py-2 text-left transition-colors ${
+                        isSelected
+                          ? 'border-[#2B1D14] bg-[#E8A838] text-[#2B1D14] shadow-[0_2px_0_#2B1D14]'
+                          : 'border-[#2B1D14]/30 bg-[#FFFBF5] text-[#2B1D14]/80 hover:border-[#2B1D14]'
+                      }`}
+                    >
+                      {isCleared && (
+                        <span
+                          aria-label="Cleared"
+                          className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#3E7B8C]"
+                        >
+                          <svg viewBox="0 0 12 12" className="h-2.5 w-2.5">
+                            <path
+                              d="M2.5,6.2 L5,8.7 L9.5,3.5"
+                              fill="none"
+                              stroke="#FDF6EC"
+                              strokeWidth="1.9"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </span>
+                      )}
+                      <span className="block text-[12px] font-extrabold">
+                        {cfg.roman} · {cfg.label}
+                      </span>
+                      <span className="mt-0.5 block tabular-nums text-[10.5px] font-semibold opacity-85">
+                        {cfg.shortSubtitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[11.5px] font-medium text-[#2B1D14]/75">
+                {DIFFICULTY_META[difficulty].description}
+              </p>
+            </div>
+
+            {/* Accessibility Toggles */}
+            <div className="space-y-3 border-t border-[#2B1D14]/15 pt-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[14px] font-bold text-[#2B1D14]">High-Contrast Assist</p>
+                  <p className="text-[12px] text-[#2B1D14]/70">
+                    Soft parchment halo around remaining items
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={highContrastAssist}
+                  onClick={onToggleHighContrast}
+                  className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
+                    highContrastAssist ? 'bg-[#3E7B8C]' : 'bg-[#EFE5D6]'
+                  }`}
+                >
+                  <span
+                    className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
+                      highContrastAssist ? 'translate-x-[25px]' : 'translate-x-[2px]'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[14px] font-bold text-[#2B1D14]">Reduced Motion</p>
+                  <p className="text-[12px] text-[#2B1D14]/70">
+                    Pauses all scene & UI motion effects
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={reducedMotion}
+                  onClick={onToggleReducedMotion}
+                  className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
+                    reducedMotion ? 'bg-[#3E7B8C]' : 'bg-[#EFE5D6]'
+                  }`}
+                >
+                  <span
+                    className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
+                      reducedMotion ? 'translate-x-[25px]' : 'translate-x-[2px]'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Utility Actions */}
+            <div className="mt-4 flex gap-2.5 border-t border-[#2B1D14]/15 pt-4">
               <button
                 type="button"
-                role="switch"
-                aria-checked={highContrastAssist}
-                onClick={onToggleHighContrast}
-                className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
-                  highContrastAssist ? 'bg-[#3E7B8C]' : 'bg-[#EFE5D6]'
-                }`}
+                onClick={onShuffleNewMix}
+                className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2.5 text-[13.5px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#DDA032] active:translate-y-[1px]"
               >
-                <span
-                  className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
-                    highContrastAssist ? 'translate-x-[25px]' : 'translate-x-[2px]'
-                  }`}
-                />
+                New Mix · #{roundNumber + 1}
               </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[14px] font-bold text-[#2B1D14]">Reduced Motion</p>
-                <p className="text-[12px] text-[#2B1D14]/70">
-                  Pauses all scene & UI motion effects
-                </p>
-              </div>
               <button
                 type="button"
-                role="switch"
-                aria-checked={reducedMotion}
-                onClick={onToggleReducedMotion}
-                className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
-                  reducedMotion ? 'bg-[#3E7B8C]' : 'bg-[#EFE5D6]'
-                }`}
+                onClick={onReturnTitle}
+                className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
               >
-                <span
-                  className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
-                    reducedMotion ? 'translate-x-[25px]' : 'translate-x-[2px]'
-                  }`}
-                />
+                Title Screen
               </button>
             </div>
-          </div>
-
-          {/* Utility Actions */}
-          <div className="mt-4 flex gap-2.5 border-t border-[#2B1D14]/15 pt-4">
-            <button
-              type="button"
-              onClick={onShuffleNewMix}
-              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#E8A838] px-3 py-2.5 text-[13.5px] font-extrabold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#DDA032] active:translate-y-[1px]"
-            >
-              New Mix · #{roundNumber + 1}
-            </button>
-            <button
-              type="button"
-              onClick={onReturnTitle}
-              className="flex-1 rounded-[12px] border-[1.5px] border-[#2B1D14] bg-[#FFFBF5] px-3 py-2.5 text-[13.5px] font-bold text-[#2B1D14] shadow-[0_2px_0_#2B1D14] hover:bg-[#EFE5D6] active:translate-y-[1px]"
-            >
-              Title Screen
-            </button>
           </div>
         </motion.div>
       </motion.div>
@@ -750,11 +752,12 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
       <motion.div
         ref={dialogRef}
         tabIndex={-1}
-        initial={{ opacity: 0, scale: 0.9, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 max-h-[calc(100dvh-28px)] w-full max-w-[392px] overflow-y-auto overscroll-contain rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-4 sm:p-5 shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14] focus:outline-none"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 flex max-h-[calc(100dvh-28px)] w-full max-w-[392px] flex-col overflow-hidden rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] shadow-[0_18px_46px_rgba(43,29,20,0.34),0_4px_0_#2B1D14] focus:outline-none"
       >
+        <div className="overflow-y-auto overscroll-contain p-4 sm:p-5">
         <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27] p-4">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
@@ -831,6 +834,7 @@ export const CompletionPostcard: React.FC<CompletionPostcardProps> = ({
                 New Mix
               </button>
             </div>
+          </div>
           </div>
         </div>
       </motion.div>
