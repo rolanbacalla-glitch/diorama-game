@@ -1,6 +1,6 @@
 {
   "name": "Autumn Haven: Hidden Tales",
-  "description": "A cozy, hand-illustrated British storybook autumn riverside hidden-object scavenger hunt with interactive living diorama secrets.",
+  "description": "A cozy hidden-object scavenger hunt across 15 richly illustrated autumn storybook dioramas with four difficulty levels and interactive cover secrets.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

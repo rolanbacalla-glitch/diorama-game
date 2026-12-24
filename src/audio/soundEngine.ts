@@ -19,6 +19,12 @@ class SoundEngine {
     return this.muted;
   }
 
+  public suspend(): void {
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
   private getContext(): AudioContext | null {
     if (this.muted) return null;
     if (typeof window === 'undefined') return null;

@@ -60,21 +60,59 @@ interface CameraTween {
 const MIN_ZOOM = 1.0;
 const MAX_ZOOM = 3.0;
 const PAN_THRESHOLD_PX = 8;
+const STORAGE_KEY = 'autumn_haven_progress_v1';
+
+interface SavedState {
+  completedKeys: string[];
+  isMuted?: boolean;
+  highContrastAssist?: boolean;
+  reducedMotion?: boolean;
+}
+
+function loadSavedState(): SavedState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedState>;
+    return {
+      completedKeys: Array.isArray(parsed.completedKeys)
+        ? parsed.completedKeys.filter((k): k is string => typeof k === 'string')
+        : [],
+      isMuted: typeof parsed.isMuted === 'boolean' ? parsed.isMuted : undefined,
+      highContrastAssist:
+        typeof parsed.highContrastAssist === 'boolean' ? parsed.highContrastAssist : undefined,
+      reducedMotion: typeof parsed.reducedMotion === 'boolean' ? parsed.reducedMotion : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveState(state: SavedState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
 
 function clamp(val: number, min: number, max: number) {
   return Math.max(min, Math.min(max, val));
 }
 
-function createInitialProgress(): Record<ProgressKey, LevelProgress> {
+function createInitialProgress(savedCompletedKeys?: Set<string>): Record<ProgressKey, LevelProgress> {
   const entries = {} as Record<ProgressKey, LevelProgress>;
   SCENE_ORDER.forEach((sid) => {
     DIFFICULTY_ORDER.forEach((diff) => {
-      entries[getProgressKey(sid, diff)] = {
+      const key = getProgressKey(sid, diff);
+      entries[key] = {
         roundNumber: 1,
         items: generateHuntRound(sid, diff, 1),
         collectedIds: new Set(),
         openedCovers: new Set(),
-        completedEver: false,
+        completedEver: savedCompletedKeys?.has(key) ?? false,
       };
     });
   });
@@ -82,16 +120,27 @@ function createInitialProgress(): Record<ProgressKey, LevelProgress> {
 }
 
 export default function App() {
+  const savedRef = useRef<SavedState | null | undefined>(undefined);
+  if (savedRef.current === undefined) {
+    savedRef.current = loadSavedState();
+  }
+
   const [gameState, setGameState] = useState<GameState>('TITLE');
   const [sceneId, setSceneId] = useState<SceneId>('street_market');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
-  const [progressByKey, setProgressByKey] =
-    useState<Record<ProgressKey, LevelProgress>>(createInitialProgress);
+  const [progressByKey, setProgressByKey] = useState<Record<ProgressKey, LevelProgress>>(() =>
+    createInitialProgress(new Set(savedRef.current?.completedKeys ?? []))
+  );
 
   // Settings & accessibility state
-  const [isMuted, setIsMuted] = useState(false);
-  const [highContrastAssist, setHighContrastAssist] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => savedRef.current?.isMuted ?? false);
+  const [highContrastAssist, setHighContrastAssist] = useState(
+    () => savedRef.current?.highContrastAssist ?? false
+  );
   const [reducedMotion, setReducedMotion] = useState(() => {
+    if (savedRef.current?.reducedMotion !== undefined) {
+      return savedRef.current.reducedMotion;
+    }
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
@@ -165,6 +214,71 @@ export default function App() {
   const lastEmptyTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
   const effectIdRef = useRef(1);
   const hintTimeoutRef = useRef<number | null>(null);
+  const completionTimeoutRef = useRef<number | null>(null);
+  const transientTimersRef = useRef<Set<number>>(new Set());
+  const hintAbortRef = useRef<AbortController | null>(null);
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number): number => {
+    const id = window.setTimeout(() => {
+      transientTimersRef.current.delete(id);
+      fn();
+    }, ms);
+    transientTimersRef.current.add(id);
+    return id;
+  }, []);
+
+  const clearTransientEffects = useCallback(() => {
+    transientTimersRef.current.forEach((id) => window.clearTimeout(id));
+    transientTimersRef.current.clear();
+    if (hintTimeoutRef.current !== null) {
+      window.clearTimeout(hintTimeoutRef.current);
+      hintTimeoutRef.current = null;
+    }
+    if (aiHintTimeoutRef.current !== null) {
+      window.clearTimeout(aiHintTimeoutRef.current);
+      aiHintTimeoutRef.current = null;
+    }
+    if (completionTimeoutRef.current !== null) {
+      window.clearTimeout(completionTimeoutRef.current);
+      completionTimeoutRef.current = null;
+    }
+    if (hintAbortRef.current) {
+      hintAbortRef.current.abort();
+      hintAbortRef.current = null;
+    }
+    setSparkles([]);
+    setFlyingClones([]);
+    setHintArc(null);
+    setHintTarget(null);
+    setAiHintText(null);
+  }, []);
+
+  // Sync mute preference into procedural sound engine on initial load & changes
+  useEffect(() => {
+    soundEngine.setMuted(isMuted);
+  }, [isMuted]);
+
+  // Persist completed level keys & accessibility preferences in localStorage
+  useEffect(() => {
+    saveState({
+      completedKeys: Array.from(completedKeys),
+      isMuted,
+      highContrastAssist,
+      reducedMotion,
+    });
+  }, [completedKeys, highContrastAssist, isMuted, reducedMotion]);
+
+  // Cancel any pending timers or in-flight hint request on unmount
+  useEffect(() => {
+    return () => {
+      transientTimersRef.current.forEach((id) => window.clearTimeout(id));
+      transientTimersRef.current.clear();
+      if (hintTimeoutRef.current !== null) window.clearTimeout(hintTimeoutRef.current);
+      if (aiHintTimeoutRef.current !== null) window.clearTimeout(aiHintTimeoutRef.current);
+      if (completionTimeoutRef.current !== null) window.clearTimeout(completionTimeoutRef.current);
+      if (hintAbortRef.current) hintAbortRef.current.abort();
+    };
+  }, []);
 
   const worldW = activeScene.worldWidth;
   const worldH = activeScene.worldHeight;
@@ -285,12 +399,17 @@ export default function App() {
     return () => ro.disconnect();
   }, [applyCameraTransform, clampCamera, getCenteredCamera, sceneId]);
 
-  // Main 60fps animation loop for inertia panning, camera tweens, and Title Screen gentle drift
+  // Main 60fps animation loop (paused automatically when tab/app is hidden)
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
+    let isHidden = typeof document !== 'undefined' ? document.hidden : false;
 
     const tick = (now: number) => {
+      if (isHidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min((now - lastTs) / 1000, 0.05);
       lastTs = now;
 
@@ -338,17 +457,41 @@ export default function App() {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const handleVisibilityChange = () => {
+      isHidden = document.hidden;
+      if (isHidden) {
+        soundEngine.suspend();
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!isHidden) {
+      rafId = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [applyCameraTransform, clampCamera, gameState, getCenteredCamera, reducedMotion, sceneId]);
 
-  const spawnSparkle = useCallback((x: number, y: number, kind: 'collect' | 'rustle') => {
-    const id = effectIdRef.current++;
-    setSparkles((prev) => [...prev, { id, x, y, kind }]);
-    window.setTimeout(() => {
-      setSparkles((prev) => prev.filter((sp) => sp.id !== id));
-    }, 700);
-  }, []);
+  const spawnSparkle = useCallback(
+    (x: number, y: number, kind: 'collect' | 'rustle') => {
+      const id = effectIdRef.current++;
+      setSparkles((prev) => [...prev, { id, x, y, kind }]);
+      scheduleTimeout(() => {
+        setSparkles((prev) => prev.filter((sp) => sp.id !== id));
+      }, 700);
+    },
+    [scheduleTimeout]
+  );
 
   // Collect a discovered item with full audiovisual juice
   const collectItem = useCallback(
@@ -384,14 +527,18 @@ export default function App() {
         ...clones,
         { id: cloneId, itemId: item.id, fromX: screenX, fromY: screenY, toX, toY },
       ]);
-      window.setTimeout(() => {
+      scheduleTimeout(() => {
         setFlyingClones((clones) => clones.filter((c) => c.id !== cloneId));
       }, 720);
 
       // Level Completion Celebration!
       if (nextCollected.size >= total) {
         const focus = SCENES_MANIFEST[sceneId].defaultFocus;
-        window.setTimeout(() => {
+        if (completionTimeoutRef.current !== null) {
+          window.clearTimeout(completionTimeoutRef.current);
+        }
+        completionTimeoutRef.current = window.setTimeout(() => {
+          completionTimeoutRef.current = null;
           setGameState('COMPLETED');
           soundEngine.playVictoryFanfare();
           const overview = getCenteredCamera(focus.x, focus.y, 1.0);
@@ -406,6 +553,7 @@ export default function App() {
       currentProgress.collectedIds,
       getCenteredCamera,
       sceneId,
+      scheduleTimeout,
       spawnSparkle,
     ]
   );
@@ -427,7 +575,7 @@ export default function App() {
       let bestItem: HiddenItemDef | null = null;
       let bestItemDist = Infinity;
 
-      const minTouchPx = diffConfig.camoMode ? 20 : 26;
+      const minTouchPx = diffConfig.camoMode ? 22 : 26;
       for (const item of activeItems) {
         if (activeCollectedIds.has(item.id)) continue;
         if (item.coverPropId && !openedCovers.has(item.coverPropId)) continue;
@@ -507,6 +655,52 @@ export default function App() {
       openedCovers,
       spawnSparkle,
     ]
+  );
+
+  // Keyboard-accessible collection & cover reveal helpers for DioramaStage
+  const worldToScreen = useCallback(
+    (wx: number, wy: number) => {
+      const stageRect = stageRef.current?.getBoundingClientRect();
+      const cam = cameraRef.current;
+      const effScale = getBaseScale() * cam.zoom;
+      return {
+        x: (stageRect?.left ?? 0) + cam.tx + wx * effScale,
+        y: (stageRect?.top ?? 0) + cam.ty + wy * effScale,
+      };
+    },
+    [getBaseScale]
+  );
+
+  const handleKeyboardSelectItem = useCallback(
+    (item: HiddenItemDef) => {
+      if (gameState !== 'PLAYING') return;
+      const pt = worldToScreen(item.x, item.y);
+      collectItem(item, pt.x, pt.y);
+    },
+    [collectItem, gameState, worldToScreen]
+  );
+
+  const handleKeyboardOpenCover = useCallback(
+    (coverId: CoverPropId) => {
+      if (gameState !== 'PLAYING' || openedCovers.has(coverId)) return;
+      const cover = activeScene.coverProps.find((cp) => cp.id === coverId);
+      if (!cover) return;
+      setProgressByKey((prev) => {
+        const nextCovers = new Set(prev[activeKey].openedCovers);
+        nextCovers.add(cover.id);
+        return {
+          ...prev,
+          [activeKey]: {
+            ...prev[activeKey],
+            openedCovers: nextCovers,
+          },
+        };
+      });
+      const pt = worldToScreen(cover.x, cover.y);
+      soundEngine.playCoverReveal(cover.soundType);
+      spawnSparkle(pt.x, pt.y, 'collect');
+    },
+    [activeKey, activeScene.coverProps, gameState, openedCovers, spawnSparkle, worldToScreen]
   );
 
   // Pointer Events on the Diorama Stage (8px Pan vs Tap + Two-Finger Pinch + Inertia)
@@ -702,7 +896,7 @@ export default function App() {
 
     const arcId = effectIdRef.current++;
     setHintArc({ id: arcId, fromX, fromY, toX, toY });
-    window.setTimeout(() => {
+    scheduleTimeout(() => {
       setHintArc((cur) => (cur?.id === arcId ? null : cur));
     }, 900);
 
@@ -717,44 +911,60 @@ export default function App() {
       window.clearTimeout(hintTimeoutRef.current);
     }
     hintTimeoutRef.current = window.setTimeout(() => {
+      hintTimeoutRef.current = null;
       setHintTarget(null);
     }, isWideZone ? 6000 : isZoneHint ? 5600 : 4800);
 
-    // Fetch a non-blocking AI whisper hint from the local Ollama proxy
+    // Cancel any previous in-flight AI hint request before starting a new one
+    if (hintAbortRef.current) {
+      hintAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    hintAbortRef.current = controller;
+
+    // Fetch a non-blocking AI whisper hint from the optional server proxy
     void (async () => {
       try {
         const res = await fetch('/api/hint', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             sceneId: activeScene.id,
             itemName: nextUncollected.name,
-            itemClue: nextUncollected.clue,
           }),
         });
         if (!res.ok) return;
         const data = (await res.json()) as { hint?: string };
+        if (controller.signal.aborted) return;
         if (data.hint) {
           setAiHintText(data.hint);
           if (aiHintTimeoutRef.current !== null) {
             window.clearTimeout(aiHintTimeoutRef.current);
           }
           aiHintTimeoutRef.current = window.setTimeout(() => {
+            aiHintTimeoutRef.current = null;
             setAiHintText(null);
           }, 6500);
         }
       } catch {
-        // Silently ignore if the AI hint server is offline
+        // Silently ignore aborted requests or when the optional AI hint service is offline
+      } finally {
+        if (hintAbortRef.current === controller) {
+          hintAbortRef.current = null;
+        }
       }
     })();
   }, [
     activeCollectedIds,
     activeItems,
+    activeScene.id,
     animateCameraTo,
     diffConfig.hintStyle,
     gameState,
     getBaseScale,
     getCenteredCamera,
+    scheduleTimeout,
     worldH,
     worldW,
   ]);
@@ -801,16 +1011,14 @@ export default function App() {
           },
         };
       });
-      setHintTarget(null);
-      setHintArc(null);
-      setAiHintText(null);
+      clearTransientEffects();
       setInspectedItem(null);
       setSettingsOpen(false);
       setGameState('PLAYING');
       const focus = SCENES_MANIFEST[nextScene].defaultFocus;
       animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
     },
-    [animateCameraTo, difficulty, getCenteredCamera, sceneId]
+    [animateCameraTo, clearTransientEffects, difficulty, getCenteredCamera, sceneId]
   );
 
   const openLevelOrDealFreshIfComplete = useCallback(
@@ -824,9 +1032,7 @@ export default function App() {
       } else {
         setSceneId(nextScene);
         setDifficulty(nextDiff);
-        setHintTarget(null);
-        setHintArc(null);
-        setAiHintText(null);
+        clearTransientEffects();
         setInspectedItem(null);
         setSettingsOpen(false);
         setGameState('PLAYING');
@@ -834,7 +1040,7 @@ export default function App() {
         animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 450);
       }
     },
-    [animateCameraTo, dealFreshRound, getCenteredCamera, progressByKey]
+    [animateCameraTo, clearTransientEffects, dealFreshRound, getCenteredCamera, progressByKey]
   );
 
   // Seamless diorama switch from Settings (preserves each level's progress!)
@@ -843,14 +1049,12 @@ export default function App() {
       soundEngine.playUiClick();
       if (nextSceneId === sceneId) return;
       setSceneId(nextSceneId);
-      setHintTarget(null);
-      setHintArc(null);
-      setAiHintText(null);
+      clearTransientEffects();
       setInspectedItem(null);
       const focus = SCENES_MANIFEST[nextSceneId].defaultFocus;
       animateCameraTo(getCenteredCamera(focus.x, focus.y, 1.0), 420);
     },
-    [animateCameraTo, getCenteredCamera, sceneId]
+    [animateCameraTo, clearTransientEffects, getCenteredCamera, sceneId]
   );
 
   // Seamless difficulty switch from Settings
@@ -866,13 +1070,11 @@ export default function App() {
         dealFreshRound(sceneId, nextDiff);
       } else {
         setDifficulty(nextDiff);
-        setHintTarget(null);
-        setHintArc(null);
-        setAiHintText(null);
+        clearTransientEffects();
         setInspectedItem(null);
       }
     },
-    [dealFreshRound, difficulty, progressByKey, sceneId]
+    [clearTransientEffects, dealFreshRound, difficulty, progressByKey, sceneId]
   );
 
   const handleVisitOtherDiorama = useCallback(() => {
@@ -903,6 +1105,8 @@ export default function App() {
           setSettingsOpen((o) => !o);
         }
       } else if (!settingsOpen && !inspectedItem) {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest?.('input, textarea, select')) return;
         if (e.key === 'h' || e.key === 'H') {
           triggerHint();
         } else if (e.key === 'r' || e.key === 'R') {
@@ -976,6 +1180,9 @@ export default function App() {
             highContrastAssist={highContrastAssist}
             hintTarget={hintTarget}
             isCompleted={gameState === 'COMPLETED'}
+            isPlaying={gameState === 'PLAYING' && !settingsOpen && !inspectedItem}
+            onKeyboardSelectItem={handleKeyboardSelectItem}
+            onKeyboardOpenCover={handleKeyboardOpenCover}
           />
         </div>
       </main>
@@ -1057,6 +1264,7 @@ export default function App() {
         }}
         onReturnTitle={() => {
           soundEngine.playUiClick();
+          clearTransientEffects();
           setSettingsOpen(false);
           setGameState('TITLE');
         }}

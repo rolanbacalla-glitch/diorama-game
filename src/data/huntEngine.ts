@@ -124,6 +124,10 @@ const ROAMING_POOL: RoamingTemplate[] = [
   },
 ];
 
+export const ROAMING_ITEM_DESCRIPTIONS: Record<string, string> = Object.fromEntries(
+  ROAMING_POOL.map((item) => [item.name, item.baseDesc])
+);
+
 /**
  * Visually verified, spacious scenic hiding nooks per diorama (1792x2400 world coordinates)
  * kept clear of existing landmarks, characters, and interactive covers.
@@ -494,8 +498,10 @@ export function generateHuntRound(
 
   if (difficulty === 'easy') {
     const pickedEmbedded = pickFresh(embeddedSceneItems, 5, rng, previousIds);
+    const needed = Math.max(0, 5 - pickedEmbedded.length);
+    const backfill = needed > 0 ? pickFresh(vectorSceneItems, needed, rng, previousIds) : [];
     const pickedRoamers = roamingCandidates.slice(0, 3);
-    return shuffleWithRng([...pickedEmbedded, ...pickedRoamers], rng);
+    return shuffleWithRng([...pickedEmbedded, ...backfill, ...pickedRoamers], rng);
   }
 
   if (difficulty === 'medium') {

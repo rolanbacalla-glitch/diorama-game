@@ -126,68 +126,7 @@ body,
     repeating-linear-gradient(90deg, rgba(43, 29, 20, 0.03) 0px, rgba(43, 29, 20, 0.03) 1px, transparent 1px, transparent 4px);
 }
 
-/* Storybook SVG ambient animations */
-@keyframes rippleDrift {
-  0%, 100% {
-    transform: translateX(0px);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateX(10px);
-    opacity: 0.85;
-  }
-}
-
-@keyframes smokeRise {
-  0% {
-    transform: translate(0px, 0px) scale(0.85);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate(8px, -18px) scale(1.08);
-    opacity: 0.4;
-  }
-  100% {
-    transform: translate(16px, -36px) scale(1.3);
-    opacity: 0;
-  }
-}
-
-@keyframes gentleSway {
-  0%, 100% {
-    transform: rotate(-1.2deg);
-  }
-  50% {
-    transform: rotate(1.4deg);
-  }
-}
-
-@keyframes waterBob {
-  0%, 100% {
-    transform: translateY(0px) rotate(-0.8deg);
-  }
-  50% {
-    transform: translateY(-3px) rotate(1.1deg);
-  }
-}
-
-@keyframes leafFloat {
-  0% {
-    transform: translate(0px, -20px) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate(85px, 140px) rotate(220deg);
-    opacity: 0;
-  }
-}
-
+/* Storybook interactive & UI animations */
 @keyframes candleFlicker {
   0%, 100% {
     transform: scale(1, 1);
@@ -274,30 +213,6 @@ body,
   }
 }
 
-.anim-ripple {
-  animation: rippleDrift 4.8s ease-in-out infinite;
-}
-
-.anim-smoke {
-  animation: smokeRise 5.5s ease-out infinite;
-}
-
-.anim-sway {
-  animation: gentleSway 6.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: bottom center;
-}
-
-.anim-bob {
-  animation: waterBob 4.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.anim-leaf {
-  animation: leafFloat 11s ease-in-out infinite;
-}
-
 .anim-flicker {
   animation: candleFlicker 2.1s ease-in-out infinite;
   transform-box: fill-box;
@@ -332,11 +247,6 @@ body,
 }
 
 /* Reduced Motion mode (both OS preference and in-app accessibility toggle) */
-.reduced-motion .anim-ripple,
-.reduced-motion .anim-smoke,
-.reduced-motion .anim-sway,
-.reduced-motion .anim-bob,
-.reduced-motion .anim-leaf,
 .reduced-motion .anim-flicker,
 .reduced-motion .anim-cover-wiggle,
 .reduced-motion .anim-celebrate-leaf {
@@ -349,11 +259,6 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-ripple,
-  .anim-smoke,
-  .anim-sway,
-  .anim-bob,
-  .anim-leaf,
   .anim-flicker,
   .anim-cover-wiggle {
     animation: none !important;

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   CoverPropId,
   DIFFICULTY_META,
@@ -33,6 +33,9 @@ interface DioramaStageProps {
   highContrastAssist: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
+  isPlaying: boolean;
+  onKeyboardSelectItem?: (item: HiddenItemDef) => void;
+  onKeyboardOpenCover?: (coverId: CoverPropId) => void;
 }
 
 /**
@@ -49,10 +52,14 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
   highContrastAssist,
   hintTarget,
   isCompleted,
+  isPlaying,
+  onKeyboardSelectItem,
+  onKeyboardOpenCover,
 }) => {
   const scene = SCENES_MANIFEST[sceneId];
   const diffConfig = DIFFICULTY_META[difficulty];
   const isCamoMode = Boolean(diffConfig.camoMode);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
   const expertDecoys = useMemo(() => {
     if (!isCamoMode) return [];
@@ -74,18 +81,33 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
         key={item.id}
         transform={`translate(${item.x}, ${item.y})`}
         data-item-id={item.id}
-        className="cursor-pointer"
+        role={isPlaying ? 'button' : undefined}
+        tabIndex={isPlaying ? 0 : undefined}
+        aria-label={isPlaying ? `Collect ${item.name}` : undefined}
+        onFocus={() => setFocusedKey(item.id)}
+        onBlur={() => setFocusedKey((prev) => (prev === item.id ? null : prev))}
+        onKeyDown={
+          isPlaying && onKeyboardSelectItem
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onKeyboardSelectItem(item);
+                }
+              }
+            : undefined
+        }
+        className="cursor-pointer focus:outline-none"
       >
-        {highContrastAssist && (
-          <g className="anim-assist-halo" pointerEvents="none">
-            <circle cx="0" cy="0" r={haloRadius} fill={CREAM} opacity="0.46" />
+        {(highContrastAssist || focusedKey === item.id) && (
+          <g className={highContrastAssist ? 'anim-assist-halo' : undefined} pointerEvents="none">
+            <circle cx="0" cy="0" r={haloRadius} fill={CREAM} opacity={focusedKey === item.id ? '0.62' : '0.46'} />
             <circle
               cx="0"
               cy="0"
               r={haloRadius}
               fill="none"
-              stroke={OCHRE}
-              strokeWidth="4"
+              stroke={focusedKey === item.id ? AMBER : OCHRE}
+              strokeWidth={focusedKey === item.id ? '5' : '4'}
               strokeDasharray="10 7"
             />
           </g>
@@ -171,17 +193,35 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
 
               return (
                 <g key={cover.id}>
-                  <g transform={`translate(${cover.x}, ${cover.y})`} className="cursor-pointer">
-                    {highContrastAssist && !isOpened && !isItemCollected && (
-                      <g className="anim-assist-halo">
-                        <circle cx="0" cy="0" r="68" fill={CREAM} opacity="0.48" />
+                  <g
+                    transform={`translate(${cover.x}, ${cover.y})`}
+                    role={isPlaying && !isOpened ? 'button' : undefined}
+                    tabIndex={isPlaying && !isOpened ? 0 : undefined}
+                    aria-label={isPlaying && !isOpened ? `${cover.name}: ${cover.actionHint}` : undefined}
+                    onFocus={() => setFocusedKey(cover.id)}
+                    onBlur={() => setFocusedKey((prev) => (prev === cover.id ? null : prev))}
+                    onKeyDown={
+                      isPlaying && !isOpened && onKeyboardOpenCover
+                        ? (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              onKeyboardOpenCover(cover.id);
+                            }
+                          }
+                        : undefined
+                    }
+                    className="cursor-pointer focus:outline-none"
+                  >
+                    {(highContrastAssist || focusedKey === cover.id) && !isOpened && !isItemCollected && (
+                      <g className={highContrastAssist ? 'anim-assist-halo' : undefined}>
+                        <circle cx="0" cy="0" r="68" fill={CREAM} opacity={focusedKey === cover.id ? '0.62' : '0.48'} />
                         <circle
                           cx="0"
                           cy="0"
                           r="68"
                           fill="none"
-                          stroke={OCHRE}
-                          strokeWidth="4"
+                          stroke={focusedKey === cover.id ? AMBER : OCHRE}
+                          strokeWidth={focusedKey === cover.id ? '5' : '4'}
                           strokeDasharray="10 7"
                         />
                       </g>
