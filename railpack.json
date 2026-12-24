@@ -3,7 +3,12 @@
   "steps": {
     "install": {
       "commands": [
-        "bun install --no-frozen-lockfile"
+        { "src": ".npmrc", "dest": ".npmrc" },
+        { "src": "package.json", "dest": "package.json" },
+        { "src": "bun.lock", "dest": "bun.lock" },
+        "mkdir -p /app/node_modules/.cache",
+        "bun install --no-frozen-lockfile",
+        { "path": "/app/node_modules/.bin" }
       ]
     }
   }
