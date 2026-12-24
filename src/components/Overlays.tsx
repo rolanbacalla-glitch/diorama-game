@@ -53,7 +53,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   }, [onStart]);
 
   return (
-    <div className="fixed inset-0 z-30">
+    <div className="fixed inset-0 z-30 isolate">
       {/* Gentle top/bottom vignettes outside the scroll layer so they never flicker and keep the diorama clearly visible */}
       <div
         aria-hidden="true"
@@ -64,7 +64,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#2B1D14]/42 via-[#2B1D14]/14 to-transparent"
       />
 
-      <div className="relative z-10 h-full overflow-y-auto overscroll-contain">
+      <div className="relative z-10 h-full overflow-y-auto">
       <div
         className="flex min-h-full flex-col items-center justify-between gap-3 px-3 sm:px-4"
         style={{
@@ -73,12 +73,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         }}
       >
         {/* Bespoke Inline SVG Title Lockup */}
-        <motion.div
-          initial={{ opacity: 0, y: -14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 mt-0.5 flex shrink-0 flex-col items-center text-center"
-        >
+        <div className="relative z-10 mt-0.5 flex shrink-0 flex-col items-center text-center">
           <svg
             viewBox="0 0 360 128"
             className="w-[244px] sm:w-[348px] drop-shadow-[0_3px_0_rgba(253,246,236,0.9)]"
@@ -134,26 +129,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             HIDDEN TALES
           </text>
         </svg>
-      </motion.div>
+        </div>
 
-      {/* Bottom Interactive Start Card — Scene Selector + 3-Level Difficulty Picker + Start CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto relative z-10 w-full max-w-[382px] rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-3.5 shadow-[0_12px_32px_rgba(43,29,20,0.28),0_3px_0_#2B1D14]"
-      >
-        <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27]/80 p-3">
+      {/* Bottom Interactive Start Card — Scene Selector + 4-Level Difficulty Picker + Start CTA */}
+      <div className="pointer-events-auto relative z-10 w-full max-w-[382px] shrink-0 rounded-[20px] border-2 border-[#2B1D14] bg-[#FDF6EC] p-3.5 shadow-[0_3px_0_#2B1D14]">
+        <div className="rounded-[13px] border-[1.5px] border-dashed border-[#B84A27] p-3">
           {/* 15-Diorama Switcher (compact scrollable grid) */}
           <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-bold text-[#2B1D14]/75">
             <span>Choose Diorama</span>
             <span>{SCENE_ORDER.length} Worlds</span>
           </div>
-          <div
-            role="radiogroup"
-            aria-label="Choose diorama scene"
-            className="mb-2.5 grid max-h-[138px] grid-cols-2 sm:grid-cols-3 gap-1.5 overflow-y-auto overscroll-contain rounded-[12px] border-[1.5px] border-[#2B1D14]/20 bg-[#EFE5D6] p-1"
-          >
+          <div className="mb-2.5 overflow-hidden rounded-[12px] border-[1.5px] border-[#2B1D14]/25 bg-[#EFE5D6]">
+            <div
+              role="radiogroup"
+              aria-label="Choose diorama scene"
+              className="grid max-h-[138px] grid-cols-2 gap-1.5 overflow-y-auto p-1 sm:grid-cols-3"
+            >
             {SCENE_ORDER.map((sid) => {
               const isSelected = sceneId === sid;
               const completedCount = DIFFICULTY_ORDER.filter((d) =>
@@ -183,6 +174,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </button>
               );
             })}
+            </div>
           </div>
 
           {/* 4-Level Difficulty Segmented Picker (2x2 on narrow mobile so labels never squash) */}
@@ -255,7 +247,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             Drag to pan · Pinch or scroll to zoom · Hold any tile for a clue
           </p>
         </div>
-      </motion.div>
+      </div>
       </div>
       </div>
     </div>
