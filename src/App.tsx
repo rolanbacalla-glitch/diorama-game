@@ -65,7 +65,6 @@ const STORAGE_KEY = 'autumn_haven_progress_v1';
 interface SavedState {
   completedKeys: string[];
   isMuted?: boolean;
-  highContrastAssist?: boolean;
 }
 
 function loadSavedState(): SavedState | null {
@@ -79,8 +78,6 @@ function loadSavedState(): SavedState | null {
         ? parsed.completedKeys.filter((k): k is string => typeof k === 'string')
         : [],
       isMuted: typeof parsed.isMuted === 'boolean' ? parsed.isMuted : undefined,
-      highContrastAssist:
-        typeof parsed.highContrastAssist === 'boolean' ? parsed.highContrastAssist : undefined,
     };
   } catch {
     return null;
@@ -132,9 +129,6 @@ export default function App() {
 
   // Settings & accessibility state
   const [isMuted, setIsMuted] = useState(() => savedRef.current?.isMuted ?? false);
-  const [highContrastAssist, setHighContrastAssist] = useState(
-    () => savedRef.current?.highContrastAssist ?? false
-  );
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -253,14 +247,13 @@ export default function App() {
     soundEngine.setMuted(isMuted);
   }, [isMuted]);
 
-  // Persist completed level keys & sound/assist preferences in localStorage
+  // Persist completed level keys & sound preference in localStorage
   useEffect(() => {
     saveState({
       completedKeys: Array.from(completedKeys),
       isMuted,
-      highContrastAssist,
     });
-  }, [completedKeys, highContrastAssist, isMuted]);
+  }, [completedKeys, isMuted]);
 
   // Cancel any pending timers or in-flight hint request on unmount
   useEffect(() => {
@@ -1139,7 +1132,6 @@ export default function App() {
             activeItems={activeItems}
             collectedIds={activeCollectedIds}
             openedCovers={openedCovers}
-            highContrastAssist={highContrastAssist}
             hintTarget={hintTarget}
             isCompleted={gameState === 'COMPLETED'}
           />
@@ -1200,7 +1192,6 @@ export default function App() {
           difficulty={difficulty}
           roundNumber={activeRoundNumber}
           completedKeys={completedKeys}
-          highContrastAssist={highContrastAssist}
           reducedMotion={reducedMotion}
           onClose={() => {
             soundEngine.playUiClick();
@@ -1208,10 +1199,6 @@ export default function App() {
           }}
           onChangeScene={handleSwitchSceneInSettings}
           onChangeDifficulty={handleChangeDifficultyInSettings}
-          onToggleHighContrast={() => {
-            soundEngine.playUiClick();
-            setHighContrastAssist((v) => !v);
-          }}
           onToggleReducedMotion={() => {
             soundEngine.playUiClick();
             setReducedMotion((v) => !v);

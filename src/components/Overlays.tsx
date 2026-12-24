@@ -359,12 +359,10 @@ interface SettingsModalProps {
   difficulty: DifficultyLevel;
   roundNumber: number;
   completedKeys: Set<ProgressKey>;
-  highContrastAssist: boolean;
   reducedMotion: boolean;
   onClose: () => void;
   onChangeScene: (sceneId: SceneId) => void;
   onChangeDifficulty: (difficulty: DifficultyLevel) => void;
-  onToggleHighContrast: () => void;
   onToggleReducedMotion: () => void;
   onShuffleNewMix: () => void;
   onReturnTitle: () => void;
@@ -376,12 +374,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   difficulty,
   roundNumber,
   completedKeys,
-  highContrastAssist,
   reducedMotion,
   onClose,
   onChangeScene,
   onChangeDifficulty,
-  onToggleHighContrast,
   onToggleReducedMotion,
   onShuffleNewMix,
   onReturnTitle,
@@ -513,30 +509,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             {/* Accessibility Toggles */}
             <div className="space-y-3 border-t border-[#2B1D14]/15 pt-3.5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[14px] font-bold text-[#2B1D14]">High-Contrast Assist</p>
-                  <p className="text-[12px] text-[#2B1D14]/70">
-                    Soft parchment halo around remaining items
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={highContrastAssist}
-                  onClick={onToggleHighContrast}
-                  className={`relative h-8 w-14 shrink-0 rounded-full border-[1.5px] border-[#2B1D14] transition-colors ${
-                    highContrastAssist ? 'bg-[#3E7B8C]' : 'bg-[#EFE5D6]'
-                  }`}
-                >
-                  <span
-                    className={`block h-6 w-6 rounded-full border-[1.5px] border-[#2B1D14] bg-[#FDF6EC] transition-transform duration-150 ${
-                      highContrastAssist ? 'translate-x-[25px]' : 'translate-x-[2px]'
-                    }`}
-                  />
-                </button>
-              </div>
-
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[14px] font-bold text-[#2B1D14]">Reduced Motion</p>

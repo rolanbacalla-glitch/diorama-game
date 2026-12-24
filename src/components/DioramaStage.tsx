@@ -30,7 +30,6 @@ interface DioramaStageProps {
   activeItems: HiddenItemDef[];
   collectedIds: Set<ItemId>;
   openedCovers: Set<CoverPropId>;
-  highContrastAssist: boolean;
   hintTarget: HintTarget | null;
   isCompleted: boolean;
 }
@@ -46,7 +45,6 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
   activeItems,
   collectedIds,
   openedCovers,
-  highContrastAssist,
   hintTarget,
   isCompleted,
 }) => {
@@ -66,7 +64,6 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
       return null;
     }
 
-    const haloRadius = Math.max(46, Math.min(82, item.hitRadius * 0.92));
     const itemOpacity = isCamoMode && !item.coverPropId ? 0.85 : 1;
 
     return (
@@ -75,20 +72,6 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
         transform={`translate(${item.x}, ${item.y})`}
         data-item-id={item.id}
       >
-        {highContrastAssist && (
-          <g className="anim-assist-halo" pointerEvents="none">
-            <circle cx="0" cy="0" r={haloRadius} fill={CREAM} opacity="0.46" />
-            <circle
-              cx="0"
-              cy="0"
-              r={haloRadius}
-              fill="none"
-              stroke={OCHRE}
-              strokeWidth="4"
-              strokeDasharray="10 7"
-            />
-          </g>
-        )}
 
         {!item.embeddedInArtwork && (
           <g
@@ -166,25 +149,10 @@ export const DioramaStage: React.FC<DioramaStageProps> = ({
             {scene.coverProps.map((cover) => {
               const isOpened = openedCovers.has(cover.id);
               const revealedItem = activeItems.find((it) => it.id === cover.revealsItemId);
-              const isItemCollected = collectedIds.has(cover.revealsItemId);
 
               return (
                 <g key={cover.id}>
                   <g transform={`translate(${cover.x}, ${cover.y})`}>
-                    {highContrastAssist && !isOpened && !isItemCollected && (
-                      <g className="anim-assist-halo">
-                        <circle cx="0" cy="0" r="68" fill={CREAM} opacity="0.48" />
-                        <circle
-                          cx="0"
-                          cy="0"
-                          r="68"
-                          fill="none"
-                          stroke={OCHRE}
-                          strokeWidth="4"
-                          strokeDasharray="10 7"
-                        />
-                      </g>
-                    )}
                     <g transform={`scale(${cover.scale})`}>
                       <CoverPropArtwork id={cover.id} isOpened={isOpened} />
                     </g>
